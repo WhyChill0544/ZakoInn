@@ -26,7 +26,7 @@ var controller = require('../controllers/dashboardController');
  *       200:
  *         description: 今日入住、今日退房、可用房间、入住率、待处理投诉、今日收入等首页数据
  */
-router.get('/', dashboardController);
+router.get('/', controller.overview);
 
 /**
  * @swagger
@@ -38,7 +38,7 @@ router.get('/', dashboardController);
  *       200:
  *         description: 各房态数量和占比
  */
-router.get('/room-status', dashboardController);
+router.get('/room-status', controller.roomStatus);
 
 /**
  * @swagger
@@ -63,6 +63,6 @@ router.get('/room-status', dashboardController);
  *       200:
  *         description: 按日期汇总的收入趋势
  */
-router.get('/revenue', dashboardController);
+router.get('/revenue', controller.revenue);
 
 module.exports = router;

@@ -4,6 +4,7 @@ var blockedKeys = {
   prototype: true
 };
 
+// 转义 HTML 特殊字符，降低简单 XSS 输入风险。
 function escapeHtml(value) {
   return value.replace(/[&<>"'`]/g, function (char) {
     return {
@@ -17,6 +18,7 @@ function escapeHtml(value) {
   });
 }
 
+// 递归清理字符串、数组和对象中的输入值。
 function sanitizeValue(value) {
   if (typeof value === 'string') {
     return escapeHtml(value.trim());
@@ -27,18 +29,19 @@ function sanitizeValue(value) {
   }
 
   if (value && typeof value === 'object') {
-    return Object.keys(value).reduce(function (result, key) {
+    return Object.keys(value).reduce(function (cleanedObject, key) {
       if (!blockedKeys[key]) {
-        result[key] = sanitizeValue(value[key]);
+        cleanedObject[key] = sanitizeValue(value[key]);
       }
 
-      return result;
+      return cleanedObject;
     }, {});
   }
 
   return value;
 }
 
+// 清理请求体、查询参数和路径参数。
 function sanitizeInput(req, res, next) {
   if (req.body && typeof req.body === 'object') {
     req.body = sanitizeValue(req.body);

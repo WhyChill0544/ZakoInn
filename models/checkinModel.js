@@ -1,28 +1,30 @@
 var db = require('./db');
 
-async function callCheckIn(data) {
-  var result = await db.query(
+// 调用 proc_check_in 办理入住。
+async function callCheckIn(checkInData) {
+  var procedureResult = await db.query(
     'CALL proc_check_in(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
-      data.cust_name,
-      data.cust_sex,
-      data.cust_age || null,
-      data.cust_phone,
-      data.cust_idcard,
-      data.room_no,
-      data.checkin_time,
-      data.checkout_time,
-      data.deposit || 0,
-      data.emp_id || null
+      checkInData.cust_name,
+      checkInData.cust_sex,
+      checkInData.cust_age || null,
+      checkInData.cust_phone,
+      checkInData.cust_idcard,
+      checkInData.room_no,
+      checkInData.checkin_time,
+      checkInData.checkout_time,
+      checkInData.deposit || 0,
+      checkInData.emp_id || null
     ]
   );
 
-  return result[0][0][0];
+  return procedureResult[0][0][0];
 }
 
+// 调用 proc_check_out 办理退房。
 async function callCheckOut(orderId, checkoutAt, empId) {
-  var result = await db.query('CALL proc_check_out(?, ?, ?)', [orderId, checkoutAt, empId || null]);
-  return result[0][0][0];
+  var procedureResult = await db.query('CALL proc_check_out(?, ?, ?)', [orderId, checkoutAt, empId || null]);
+  return procedureResult[0][0][0];
 }
 
 module.exports = {

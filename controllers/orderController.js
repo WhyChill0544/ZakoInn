@@ -1,6 +1,7 @@
 var orderService = require('../services/orderService');
 var response = require('./response');
 
+// 统一处理 controller 中的 Promise，避免每个接口重复写 try/catch。
 function handle(next, res, promise) {
   promise
     .then(function (data) {
@@ -14,10 +15,12 @@ function handle(next, res, promise) {
     });
 }
 
+// GET /orders：查询订单列表。
 function list(req, res, next) {
   handle(next, res, orderService.listOrders(req.query));
 }
 
+// GET /orders/:id：查询订单详情。
 function detail(req, res, next) {
   handle(next, res, orderService.getOrder(req.params.id));
 }

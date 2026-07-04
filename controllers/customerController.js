@@ -1,6 +1,7 @@
 var customerService = require('../services/customerService');
 var response = require('./response');
 
+// 统一处理 controller 中的 Promise，避免每个接口重复写 try/catch。
 function handle(next, res, promise, created) {
   promise
     .then(function (data) {
@@ -14,18 +15,22 @@ function handle(next, res, promise, created) {
     });
 }
 
+// GET /customers：查询客户列表。
 function list(req, res, next) {
   handle(next, res, customerService.listCustomers(req.query));
 }
 
+// GET /customers/:id：查询客户详情。
 function detail(req, res, next) {
   handle(next, res, customerService.getCustomer(req.params.id));
 }
 
+// POST /customers：新增客户。
 function create(req, res, next) {
   handle(next, res, customerService.createCustomer(req.body), true);
 }
 
+// PATCH /customers/:id：修改客户信息。
 function update(req, res, next) {
   handle(next, res, customerService.updateCustomer(req.params.id, req.body));
 }
