@@ -25,9 +25,3 @@ npm start
 ``` sh
 cd frontend && npm run dev
 ```
-
--后端运行
-
-``` sh
-npm run start
-```
