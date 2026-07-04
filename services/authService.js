@@ -1,44 +1,36 @@
-var sessionStore = require("../middleware/sessionStore");
+var employeeModel = require('../models/employeeModel');
+var sessionStore = require('../middleware/sessionStore');
+var AppError = require('./errors');
 
-var admin = {
-    id: 0,
-    username = process.env.SUPER_USER,
-    password = process.env.password,
-    nickname = 'Zako'
-}
+async function login(username, password) {
+  if (!username || !password) {
+    throw new AppError(400, '账号和密码不能为空');
+  }
 
-function login(username, password) {
+  var employee = await employeeModel.findByAccount(username);
 
-    if (!username || !password) {
-        return res.status(400).json({
-            code: 400,
-            message: '账号和密码不能为空'
-        });
-    }
+  if (!employee || employee.emp_pwd !== password) {
+    throw new AppError(401, '账号或密码错误');
+  }
 
-    if (username !== admin.username || password !== admin.password) {
-        return res.status(401).json({
-            code: 401,
-            message: '账号或密码错误'
-        });
-    }
+  if (employee.emp_status !== '在职') {
+    throw new AppError(403, '该员工账号已停用');
+  }
 
-    var user = {
-        id: admin.id,
-        username: admin.username,
-        nickname: admin.nickname
-    };
+  var user = {
+    id: employee.emp_id,
+    username: employee.emp_account,
+    name: employee.emp_name,
+    role: employee.emp_post,
+    phone: employee.emp_phone
+  };
 
-    return res.json({
-        code: 200,
-        message: 'login success!',
-        data: {
-            token: sessionStore.createSession(user),
-            user: user
-        }
-    });
+  return {
+    token: sessionStore.createSession(user),
+    user: user
+  };
 }
 
 module.exports = {
-    login: login
+  login: login
 };

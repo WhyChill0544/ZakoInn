@@ -51,6 +51,13 @@ app.use(function (req, res, next) {
 
 // error handler
 app.use(function (err, req, res, next) {
+  if (req.originalUrl && (req.originalUrl.indexOf('/api-docs') !== 0)) {
+    return res.status(err.status || 500).json({
+      code: err.status || 500,
+      message: err.message || '服务器内部错误'
+    });
+  }
+
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};

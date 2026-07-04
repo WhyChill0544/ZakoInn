@@ -1,6 +1,6 @@
 var express = require('express');
 var router = express.Router();
-var notImplemented = require('./_placeholder');
+var complaintController = require('../controllers/complaintController');
 
 /**
  * @swagger
@@ -33,7 +33,7 @@ var notImplemented = require('./_placeholder');
  *       200:
  *         description: 投诉列表
  */
-router.get('/', notImplemented);
+router.get('/', complaintController.list);
 
 /**
  * @swagger
@@ -71,7 +71,7 @@ router.get('/', notImplemented);
  *       201:
  *         description: 投诉登记成功
  */
-router.post('/', notImplemented);
+router.post('/', complaintController.create);
 
 /**
  * @swagger
@@ -94,7 +94,7 @@ router.post('/', notImplemented);
  *       404:
  *         description: 投诉不存在
  */
-router.get('/:id', notImplemented);
+router.get('/:id', complaintController.detail);
 
 /**
  * @swagger
@@ -132,6 +132,6 @@ router.get('/:id', notImplemented);
  *       404:
  *         description: 投诉不存在
  */
-router.post('/:id/handle', notImplemented);
+router.post('/:id/handle', complaintController.handleComplaint);
 
 module.exports = router;

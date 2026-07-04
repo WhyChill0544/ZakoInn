@@ -14,12 +14,12 @@ const options = {
     },
     servers: [
       {
-        url: 'http://inn.lundoer.cn',
-        description: '线上服务'
-      },
-      {
         url: 'http://localhost:3000',
         description: '本地开发'
+      },
+      {
+        url: 'http://inn.lundoer.cn',
+        description: '线上服务'
       }
     ],
     components: {
@@ -27,7 +27,7 @@ const options = {
         bearerAuth: {
           type: 'http',
           scheme: 'bearer',
-          bearerFormat: 'JWT'
+          bearerFormat: 'session-token'
         }
       }
     }

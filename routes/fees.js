@@ -1,12 +1,12 @@
 var express = require('express');
 var router = express.Router();
-var notImplemented = require('./_placeholder');
+var feeController = require('../controllers/feeController');
 
 /**
  * @swagger
  * tags:
  *   - name: 入住费用管理
- *     description: 入住期间新增消费、赔偿、服务费等额外费用
+ *     description: 根据 room_consume 和 shop_goods 管理客房小商品消费
  */
 
 /**
@@ -24,22 +24,21 @@ var notImplemented = require('./_placeholder');
  *           type: integer
  *         description: 入住记录 ID
  *       - in: query
- *         name: type
+ *         name: orderId
  *         schema:
- *           type: string
- *           enum: [goods, service, damage, other]
- *         description: 费用类型
+ *           type: integer
+ *         description: 订单号，和 checkinId 作用相同
  *     responses:
  *       200:
  *         description: 费用列表
  */
-router.get('/', notImplemented);
+router.get('/', feeController.list);
 
 /**
  * @swagger
  * /fees:
  *   post:
- *     summary: 新增入住期间费用
+ *     summary: 新增客房小商品消费
  *     tags: [入住费用管理]
  *     security:
  *       - bearerAuth: []
@@ -49,40 +48,34 @@ router.get('/', notImplemented);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [checkinId, type, amount, name]
+ *             required: [orderId, roomNo, goodsId, quantity]
  *             properties:
- *               checkinId:
+ *               orderId:
  *                 type: integer
- *                 description: 入住记录 ID
- *               type:
+ *                 description: 订单号，也就是 hotel_order.order_id
+ *               roomNo:
  *                 type: string
- *                 enum: [goods, service, damage, other]
- *                 description: 费用类型
- *               name:
- *                 type: string
- *                 description: 费用名称，如矿泉水、洗衣服务、物品损坏赔偿
- *               amount:
- *                 type: number
- *                 description: 费用金额
+ *                 description: 房间号
+ *                 example: "101"
+ *               goodsId:
+ *                 type: integer
+ *                 description: 商品编号，也就是 shop_goods.goods_id
  *               quantity:
  *                 type: integer
- *                 description: 数量，默认 1
- *               remark:
- *                 type: string
- *                 description: 费用备注
+ *                 description: 消费数量
  *     responses:
  *       201:
- *         description: 新增费用成功
+ *         description: 新增消费成功，触发器会自动扣减库存并生成收入流水
  *       400:
  *         description: 参数错误
  */
-router.post('/', notImplemented);
+router.post('/', feeController.create);
 
 /**
  * @swagger
  * /fees/{id}:
  *   patch:
- *     summary: 修改入住期间费用
+ *     summary: 修改客房消费数量或金额
  *     tags: [入住费用管理]
  *     security:
  *       - bearerAuth: []
@@ -99,7 +92,7 @@ router.post('/', notImplemented);
  *       404:
  *         description: 费用不存在
  */
-router.patch('/:id', notImplemented);
+router.patch('/:id', feeController.update);
 
 /**
  * @swagger
@@ -122,6 +115,6 @@ router.patch('/:id', notImplemented);
  *       409:
  *         description: 订单已结算，不能删除费用
  */
-router.delete('/:id', notImplemented);
+router.delete('/:id', feeController.remove);
 
 module.exports = router;

@@ -1,25 +1,18 @@
-var authService = require("../services/authService");
+var authService = require('../services/authService');
+var response = require('./response');
 
-function login(req, res) {
-    var username = req.username;
-    var password = req.username;
-
-    var result = authService.login(username, password);
-
-    if (result.code != 200) {
-        return res.status(result.status).json({
-            code: result.status,
-            message: result.message
-        });
-    };
-
-    return res.json({
-        code: 200,
-        message: 'login success',
-        data: result.data
-    });
+async function login(req, res, next) {
+  try {
+    var result = await authService.login(req.body.username, req.body.password);
+    return response.ok(res, result);
+  } catch (err) {
+    if (err.status) {
+      return response.fail(res, err.status, err.message);
+    }
+    return response.handleError(next, err);
+  }
 }
 
 module.exports = {
-    login: login
+  login: login
 };

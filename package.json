@@ -9,10 +9,12 @@
   "dependencies": {
     "cookie-parser": "~1.4.4",
     "debug": "~2.6.9",
+    "dotenv": "^17.4.2",
     "express": "^4.22.2",
     "http-errors": "~1.6.3",
     "jade": "^0.29.0",
     "morgan": "^1.11.0",
+    "mysql2": "^3.22.5",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   }

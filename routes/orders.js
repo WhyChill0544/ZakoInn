@@ -1,6 +1,6 @@
 var express = require('express');
 var router = express.Router();
-var notImplemented = require('./_placeholder');
+var orderController = require('../controllers/orderController');
 
 /**
  * @swagger
@@ -45,7 +45,7 @@ var notImplemented = require('./_placeholder');
  *       200:
  *         description: 订单列表
  */
-router.get('/', notImplemented);
+router.get('/', orderController.list);
 
 /**
  * @swagger
@@ -68,6 +68,6 @@ router.get('/', notImplemented);
  *       404:
  *         description: 订单不存在
  */
-router.get('/:id', notImplemented);
+router.get('/:id', orderController.detail);
 
 module.exports = router;

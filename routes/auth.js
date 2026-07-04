@@ -1,6 +1,6 @@
 var express = require('express');
 var router = express.Router();
-var controller = express.controller("../controller/authController");
+var authController = require('../controllers/authController');
 
 /**
  * @swagger

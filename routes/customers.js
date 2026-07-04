@@ -1,6 +1,6 @@
 var express = require('express');
 var router = express.Router();
-var notImplemented = require('./_placeholder');
+var customerController = require('../controllers/customerController');
 
 /**
  * @swagger
@@ -27,7 +27,7 @@ var notImplemented = require('./_placeholder');
  *       200:
  *         description: 客户列表
  */
-router.get('/', notImplemented);
+router.get('/', customerController.list);
 
 /**
  * @swagger
@@ -43,7 +43,7 @@ router.get('/', notImplemented);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [name, phone, idType, idNo]
+ *             required: [name, phone, idNo]
  *             properties:
  *               name:
  *                 type: string
@@ -51,12 +51,23 @@ router.get('/', notImplemented);
  *               phone:
  *                 type: string
  *                 description: 手机号
- *               idType:
- *                 type: string
- *                 description: 证件类型
  *               idNo:
  *                 type: string
  *                 description: 证件号码
+ *               sex:
+ *                 type: string
+ *                 enum: [男, 女]
+ *                 description: 客户性别
+ *               age:
+ *                 type: integer
+ *                 description: 客户年龄
+ *               vipLevel:
+ *                 type: string
+ *                 enum: [普通, 银卡, 金卡]
+ *                 description: 会员等级
+ *               reserveRoomType:
+ *                 type: string
+ *                 description: 预约房型
  *               remark:
  *                 type: string
  *                 description: 客户备注
@@ -64,7 +75,7 @@ router.get('/', notImplemented);
  *       201:
  *         description: 新增成功
  */
-router.post('/', notImplemented);
+router.post('/', customerController.create);
 
 /**
  * @swagger
@@ -87,7 +98,7 @@ router.post('/', notImplemented);
  *       404:
  *         description: 客户不存在
  */
-router.get('/:id', notImplemented);
+router.get('/:id', customerController.detail);
 
 /**
  * @swagger
@@ -110,6 +121,6 @@ router.get('/:id', notImplemented);
  *       404:
  *         description: 客户不存在
  */
-router.patch('/:id', notImplemented);
+router.patch('/:id', customerController.update);
 
 module.exports = router;

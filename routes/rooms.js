@@ -1,6 +1,6 @@
 var express = require('express');
 var router = express.Router();
-var notImplemented = require('./_placeholder');
+var roomController = require('../controllers/roomController');
 
 /**
  * @swagger
@@ -27,8 +27,8 @@ var notImplemented = require('./_placeholder');
  *         name: status
  *         schema:
  *           type: string
- *           enum: [available, occupied, reserved, cleaning, maintenance]
- *         description: 房间状态，available 空闲，occupied 已入住，reserved 已预订，cleaning 清扫中，maintenance 维修中
+ *           enum: [available, occupied, cleaning, maintenance, disabled]
+ *         description: 房间状态，available 空闲，occupied 已入住，cleaning 打扫中，maintenance 维修中，disabled 停用
  *       - in: query
  *         name: floor
  *         schema:
@@ -38,7 +38,7 @@ var notImplemented = require('./_placeholder');
  *       200:
  *         description: 房间列表
  */
-router.get('/', notImplemented);
+router.get('/', roomController.list);
 
 /**
  * @swagger
@@ -54,7 +54,7 @@ router.get('/', notImplemented);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [roomNo, roomType, floor, price]
+ *             required: [roomNo, roomType, price]
  *             properties:
  *               roomNo:
  *                 type: string
@@ -72,6 +72,7 @@ router.get('/', notImplemented);
  *                 description: 每晚房价
  *               status:
  *                 type: string
+ *                 enum: [available, occupied, cleaning, maintenance, disabled]
  *                 description: 房间初始状态
  *     responses:
  *       201:
@@ -79,7 +80,7 @@ router.get('/', notImplemented);
  *       400:
  *         description: 参数错误
  */
-router.post('/', notImplemented);
+router.post('/', roomController.create);
 
 /**
  * @swagger
@@ -94,15 +95,15 @@ router.post('/', notImplemented);
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
- *         description: 房间 ID
+ *           type: string
+ *         description: 房间号，例如 101
  *     responses:
  *       200:
  *         description: 房间详情
  *       404:
  *         description: 房间不存在
  */
-router.get('/:id', notImplemented);
+router.get('/:id', roomController.detail);
 
 /**
  * @swagger
@@ -117,8 +118,8 @@ router.get('/:id', notImplemented);
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
- *         description: 房间 ID
+ *           type: string
+ *         description: 房间号，例如 101
  *     requestBody:
  *       required: true
  *       content:
@@ -144,7 +145,7 @@ router.get('/:id', notImplemented);
  *       404:
  *         description: 房间不存在
  */
-router.patch('/:id', notImplemented);
+router.patch('/:id', roomController.update);
 
 /**
  * @swagger
@@ -159,15 +160,15 @@ router.patch('/:id', notImplemented);
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
- *         description: 房间 ID
+ *           type: string
+ *         description: 房间号，例如 101
  *     responses:
  *       200:
  *         description: 删除成功
  *       409:
  *         description: 房间正在使用，不能删除
  */
-router.delete('/:id', notImplemented);
+router.delete('/:id', roomController.remove);
 
 /**
  * @swagger
@@ -182,8 +183,8 @@ router.delete('/:id', notImplemented);
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
- *         description: 房间 ID
+ *           type: string
+ *         description: 房间号，例如 101
  *     requestBody:
  *       required: true
  *       content:
@@ -194,7 +195,7 @@ router.delete('/:id', notImplemented);
  *             properties:
  *               status:
  *                 type: string
- *                 enum: [available, occupied, reserved, cleaning, maintenance]
+ *                 enum: [available, occupied, cleaning, maintenance, disabled]
  *                 description: 新房态
  *               remark:
  *                 type: string
@@ -205,6 +206,6 @@ router.delete('/:id', notImplemented);
  *       404:
  *         description: 房间不存在
  */
-router.patch('/:id/status', notImplemented);
+router.patch('/:id/status', roomController.updateStatus);
 
 module.exports = router;
