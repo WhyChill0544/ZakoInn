@@ -5,6 +5,8 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./swagger');
+var sanitizeInput = require('./middleware/sanitizeInput');
+var authenticateSession = require('./middleware/authenticateSession');
 
 var indexRouter = require('./routes/index');
 var authRouter = require('./routes/auth');
@@ -26,17 +28,18 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+app.use(sanitizeInput);
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
 app.use('/auth', authRouter);
-app.use('/dashboard', dashboardRouter);
-app.use('/checkins', checkinsRouter);
-app.use('/rooms', roomsRouter);
-app.use('/fees', feesRouter);
-app.use('/orders', ordersRouter);
-app.use('/customers', customersRouter);
-app.use('/complaints', complaintsRouter);
+app.use('/dashboard', authenticateSession, dashboardRouter);
+app.use('/checkins', authenticateSession, checkinsRouter);
+app.use('/rooms', authenticateSession, roomsRouter);
+app.use('/fees', authenticateSession, feesRouter);
+app.use('/orders', authenticateSession, ordersRouter);
+app.use('/customers', authenticateSession, customersRouter);
+app.use('/complaints', authenticateSession, complaintsRouter);
 
 // Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
