@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "start": "node ./bin/www",
+    "reset-db": "scripts\\reset-db.cmd",
+    "reset-db:mac": "bash scripts/reset-db.sh",
     "postinstall": "npm install --prefix frontend"
   },
   "dependencies": {
