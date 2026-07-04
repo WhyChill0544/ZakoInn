@@ -1,6 +1,6 @@
 var express = require('express');
 var router = express.Router();
-var notImplemented = require('./_placeholder');
+var controller = require('../controllers/dashboardController');
 
 /**
  * @swagger
@@ -15,8 +15,6 @@ var notImplemented = require('./_placeholder');
  *   get:
  *     summary: 获取首页数据 dashboard
  *     tags: [首页数据]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: date
@@ -28,7 +26,7 @@ var notImplemented = require('./_placeholder');
  *       200:
  *         description: 今日入住、今日退房、可用房间、入住率、待处理投诉、今日收入等首页数据
  */
-router.get('/', notImplemented);
+router.get('/', dashboardController);
 
 /**
  * @swagger
@@ -36,13 +34,11 @@ router.get('/', notImplemented);
  *   get:
  *     summary: 获取房态概览
  *     tags: [首页数据]
- *     security:
- *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: 各房态数量和占比
  */
-router.get('/room-status', notImplemented);
+router.get('/room-status', dashboardController);
 
 /**
  * @swagger
@@ -50,8 +46,6 @@ router.get('/room-status', notImplemented);
  *   get:
  *     summary: 获取收入趋势
  *     tags: [首页数据]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: startDate
@@ -69,6 +63,6 @@ router.get('/room-status', notImplemented);
  *       200:
  *         description: 按日期汇总的收入趋势
  */
-router.get('/revenue', notImplemented);
+router.get('/revenue', dashboardController);
 
 module.exports = router;
