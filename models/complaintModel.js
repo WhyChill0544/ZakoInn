@@ -1,35 +1,39 @@
 var procedure = require('./procedure');
 
+// 调用 proc_complaint_list 查询投诉列表。
 async function list(filters) {
-  var result = await procedure.call('CALL proc_complaint_list(?)', [filters.customerId || null]);
-  return procedure.firstResult(result);
+  var procedureResult = await procedure.call('CALL proc_complaint_list(?)', [filters.customerId || null]);
+  return procedure.firstResult(procedureResult);
 }
 
+// 调用 proc_complaint_find_by_id 查询投诉详情。
 async function findById(id) {
-  var result = await procedure.call('CALL proc_complaint_find_by_id(?)', [id]);
-  return procedure.firstRow(result);
+  var procedureResult = await procedure.call('CALL proc_complaint_find_by_id(?)', [id]);
+  return procedure.firstRow(procedureResult);
 }
 
-async function create(data) {
-  var result = await procedure.call('CALL proc_complaint_create(?, ?, ?, ?, ?)', [
-    data.cust_id || null,
-    data.cust_name || null,
-    data.comp_desc,
-    data.emp_id || null,
-    data.res_desc || null
+// 调用 proc_complaint_create 新增投诉。
+async function create(complaintData) {
+  var procedureResult = await procedure.call('CALL proc_complaint_create(?, ?, ?, ?, ?)', [
+    complaintData.cust_id || null,
+    complaintData.cust_name || null,
+    complaintData.comp_desc,
+    complaintData.emp_id || null,
+    complaintData.res_desc || null
   ]);
 
-  return procedure.firstRow(result);
+  return procedure.firstRow(procedureResult);
 }
 
-async function handle(id, data) {
-  var result = await procedure.call('CALL proc_complaint_handle(?, ?, ?)', [
+// 调用 proc_complaint_handle 处理投诉。
+async function handle(id, handleData) {
+  var procedureResult = await procedure.call('CALL proc_complaint_handle(?, ?, ?)', [
     id,
-    data.emp_id || null,
-    data.res_desc
+    handleData.emp_id || null,
+    handleData.res_desc
   ]);
 
-  return procedure.firstRow(result);
+  return procedure.firstRow(procedureResult);
 }
 
 module.exports = {

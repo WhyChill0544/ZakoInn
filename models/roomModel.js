@@ -8,88 +8,96 @@ var STATUS_MAP = {
   disabled: '停用'
 };
 
+// 把接口里使用的英文房态转换成数据库里的中文房态。
 function normalizeStatus(status) {
   return STATUS_MAP[status] || status;
 }
 
-function hasValue(data, key) {
-  return Object.prototype.hasOwnProperty.call(data, key) && data[key] !== undefined;
+// 判断某个字段是否由前端传入；用于区分“不修改”和“主动改成 null”。
+function hasValue(roomData, fieldName) {
+  return Object.prototype.hasOwnProperty.call(roomData, fieldName) && roomData[fieldName] !== undefined;
 }
 
-function hasFlag(data, key) {
-  return hasValue(data, key) ? 1 : 0;
+// 存储过程使用 1/0 标记字段是否需要更新。
+function hasFlag(roomData, fieldName) {
+  return hasValue(roomData, fieldName) ? 1 : 0;
 }
 
+// 调用 proc_room_list 查询房间列表。
 async function list(filters) {
-  var result = await procedure.call('CALL proc_room_list(?, ?, ?)', [
+  var procedureResult = await procedure.call('CALL proc_room_list(?, ?, ?)', [
     filters.keyword || null,
     filters.status ? normalizeStatus(filters.status) : null,
     filters.floor || null
   ]);
 
-  return procedure.firstResult(result);
+  return procedure.firstResult(procedureResult);
 }
 
+// 调用 proc_room_find_by_no 查询单个房间。
 async function findByNo(roomNo) {
-  var result = await procedure.call('CALL proc_room_find_by_no(?)', [roomNo]);
-  return procedure.firstRow(result);
+  var procedureResult = await procedure.call('CALL proc_room_find_by_no(?)', [roomNo]);
+  return procedure.firstRow(procedureResult);
 }
 
-async function create(data) {
-  var result = await procedure.call('CALL proc_room_create(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
-    data.room_no,
-    data.room_type,
-    data.room_status ? normalizeStatus(data.room_status) : '空闲',
-    data.floor || null,
-    data.room_area || null,
-    data.room_price,
-    data.room_facility || null,
-    data.wifi || null,
-    data.use_start_time || null,
-    data.fault_desc || null,
-    data.clean_emp_id || null
+// 调用 proc_room_create 新增房间。
+async function create(roomData) {
+  var procedureResult = await procedure.call('CALL proc_room_create(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+    roomData.room_no,
+    roomData.room_type,
+    roomData.room_status ? normalizeStatus(roomData.room_status) : '空闲',
+    roomData.floor || null,
+    roomData.room_area || null,
+    roomData.room_price,
+    roomData.room_facility || null,
+    roomData.wifi || null,
+    roomData.use_start_time || null,
+    roomData.fault_desc || null,
+    roomData.clean_emp_id || null
   ]);
 
-  return procedure.firstRow(result);
+  return procedure.firstRow(procedureResult);
 }
 
-async function update(roomNo, data) {
-  var result = await procedure.call(
+// 调用 proc_room_update 修改房间；hasFlag 参数决定具体修改哪些字段。
+async function update(roomNo, roomData) {
+  var procedureResult = await procedure.call(
     'CALL proc_room_update(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
       roomNo,
-      hasFlag(data, 'room_type'),
-      data.room_type,
-      hasFlag(data, 'room_status'),
-      hasValue(data, 'room_status') ? normalizeStatus(data.room_status) : null,
-      hasFlag(data, 'floor'),
-      data.floor,
-      hasFlag(data, 'room_area'),
-      data.room_area,
-      hasFlag(data, 'room_price'),
-      data.room_price,
-      hasFlag(data, 'room_facility'),
-      data.room_facility,
-      hasFlag(data, 'wifi'),
-      data.wifi,
-      hasFlag(data, 'use_start_time'),
-      data.use_start_time,
-      hasFlag(data, 'use_end_time'),
-      data.use_end_time,
-      hasFlag(data, 'fault_desc'),
-      data.fault_desc,
-      hasFlag(data, 'clean_emp_id'),
-      data.clean_emp_id
+      hasFlag(roomData, 'room_type'),
+      roomData.room_type,
+      hasFlag(roomData, 'room_status'),
+      hasValue(roomData, 'room_status') ? normalizeStatus(roomData.room_status) : null,
+      hasFlag(roomData, 'floor'),
+      roomData.floor,
+      hasFlag(roomData, 'room_area'),
+      roomData.room_area,
+      hasFlag(roomData, 'room_price'),
+      roomData.room_price,
+      hasFlag(roomData, 'room_facility'),
+      roomData.room_facility,
+      hasFlag(roomData, 'wifi'),
+      roomData.wifi,
+      hasFlag(roomData, 'use_start_time'),
+      roomData.use_start_time,
+      hasFlag(roomData, 'use_end_time'),
+      roomData.use_end_time,
+      hasFlag(roomData, 'fault_desc'),
+      roomData.fault_desc,
+      hasFlag(roomData, 'clean_emp_id'),
+      roomData.clean_emp_id
     ]
   );
 
-  return procedure.firstRow(result);
+  return procedure.firstRow(procedureResult);
 }
 
+// 调用 proc_room_delete 删除房间，并返回影响行数。
 async function remove(roomNo) {
-  var result = await procedure.call('CALL proc_room_delete(?)', [roomNo]);
-  var row = procedure.firstRow(result);
-  return row ? row.affectedRows : 0;
+  var procedureResult = await procedure.call('CALL proc_room_delete(?)', [roomNo]);
+  var deleteResult = procedure.firstRow(procedureResult);
+  return deleteResult ? deleteResult.affectedRows : 0;
 }
 
 module.exports = {

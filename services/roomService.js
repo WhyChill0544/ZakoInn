@@ -1,6 +1,7 @@
 var roomModel = require('../models/roomModel');
 var AppError = require('./errors');
 
+// 把前端传来的字段名转换成数据库字段名。
 function mapRoomInput(body) {
   return {
     room_no: body.room_no || body.roomNo,
@@ -18,10 +19,12 @@ function mapRoomInput(body) {
   };
 }
 
+// 查询房间列表。
 async function listRooms(query) {
   return roomModel.list(query);
 }
 
+// 根据房间号查询房间，不存在时抛出业务错误。
 async function getRoom(roomNo) {
   var room = await roomModel.findByNo(roomNo);
   if (!room) {
@@ -30,39 +33,43 @@ async function getRoom(roomNo) {
   return room;
 }
 
+// 新增房间，并检查必填字段。
 async function createRoom(body) {
-  var data = mapRoomInput(body);
-  if (!data.room_no || !data.room_type || data.room_price === undefined) {
+  var roomData = mapRoomInput(body);
+  if (!roomData.room_no || !roomData.room_type || roomData.room_price === undefined) {
     throw new AppError(400, '房间号、房型和房价不能为空');
   }
-  return roomModel.create(data);
+  return roomModel.create(roomData);
 }
 
+// 修改房间基础信息。
 async function updateRoom(roomNo, body) {
   await getRoom(roomNo);
   return roomModel.update(roomNo, mapRoomInput(body));
 }
 
+// 修改房间状态或备注，支持把备注主动改为 null。
 async function updateStatus(roomNo, body) {
   await getRoom(roomNo);
 
-  var data = {};
+  var roomStatusData = {};
 
   if (Object.prototype.hasOwnProperty.call(body, 'status')) {
-    data.room_status = body.status;
+    roomStatusData.room_status = body.status;
   } else if (Object.prototype.hasOwnProperty.call(body, 'room_status')) {
-    data.room_status = body.room_status;
+    roomStatusData.room_status = body.room_status;
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'remark')) {
-    data.fault_desc = body.remark;
+    roomStatusData.fault_desc = body.remark;
   } else if (Object.prototype.hasOwnProperty.call(body, 'fault_desc')) {
-    data.fault_desc = body.fault_desc;
+    roomStatusData.fault_desc = body.fault_desc;
   }
 
-  return roomModel.update(roomNo, data);
+  return roomModel.update(roomNo, roomStatusData);
 }
 
+// 删除房间，正在入住的房间不允许删除。
 async function deleteRoom(roomNo) {
   var room = await getRoom(roomNo);
   if (room.room_status === '已入住') {

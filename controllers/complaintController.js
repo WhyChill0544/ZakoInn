@@ -1,6 +1,7 @@
 var complaintService = require('../services/complaintService');
 var response = require('./response');
 
+// 统一处理 controller 中的 Promise，避免每个接口重复写 try/catch。
 function handle(next, res, promise, created) {
   promise
     .then(function (data) {
@@ -14,18 +15,22 @@ function handle(next, res, promise, created) {
     });
 }
 
+// GET /complaints：查询投诉列表。
 function list(req, res, next) {
   handle(next, res, complaintService.listComplaints(req.query));
 }
 
+// GET /complaints/:id：查询投诉详情。
 function detail(req, res, next) {
   handle(next, res, complaintService.getComplaint(req.params.id));
 }
 
+// POST /complaints：新增投诉。
 function create(req, res, next) {
   handle(next, res, complaintService.createComplaint(req.body, req.user), true);
 }
 
+// POST /complaints/:id/handle：处理投诉。
 function handleComplaint(req, res, next) {
   handle(next, res, complaintService.handleComplaint(req.params.id, req.body, req.user));
 }

@@ -1,6 +1,7 @@
 var customerModel = require('../models/customerModel');
 var AppError = require('./errors');
 
+// 把前端客户字段转换成数据库客户表字段。
 function mapCustomerInput(body) {
   return {
     cust_name: body.cust_name || body.name,
@@ -17,10 +18,12 @@ function mapCustomerInput(body) {
   };
 }
 
+// 查询客户列表。
 async function listCustomers(query) {
   return customerModel.list(query);
 }
 
+// 根据客户编号查询客户，不存在时抛出业务错误。
 async function getCustomer(id) {
   var customer = await customerModel.findById(id);
   if (!customer) {
@@ -29,14 +32,16 @@ async function getCustomer(id) {
   return customer;
 }
 
+// 新增客户，并检查姓名、电话、身份证号。
 async function createCustomer(body) {
-  var data = mapCustomerInput(body);
-  if (!data.cust_name || !data.cust_phone || !data.cust_idcard) {
+  var customerData = mapCustomerInput(body);
+  if (!customerData.cust_name || !customerData.cust_phone || !customerData.cust_idcard) {
     throw new AppError(400, '客户姓名、电话和身份证号不能为空');
   }
-  return customerModel.create(data);
+  return customerModel.create(customerData);
 }
 
+// 修改客户信息。
 async function updateCustomer(id, body) {
   await getCustomer(id);
   return customerModel.update(id, mapCustomerInput(body));

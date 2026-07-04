@@ -1,5 +1,6 @@
 var sessionStore = require('./sessionStore');
 
+// 从 Authorization 请求头中取出 Bearer token。
 function getBearerToken(req) {
   var authorization = req.get('authorization') || '';
   var parts = authorization.split(' ');
@@ -11,6 +12,7 @@ function getBearerToken(req) {
   return null;
 }
 
+// 校验登录 token，校验通过后把当前用户挂到 req.user。
 function authenticateSession(req, res, next) {
   var token = getBearerToken(req);
 
