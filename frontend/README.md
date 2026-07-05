@@ -1,32 +1,22 @@
-# React + TypeScript + Vite
+# Zako Inn Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+这是小型宾馆管理系统的 React19 + TypeScript 前端。
 
-Currently, two official plugins are available:
+## 运行
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+默认访问地址：
+
+```text
+http://localhost:5173
+```
+
+## 说明
+
+- `src/api.ts` 负责统一调用后端接口，并定义接口数据类型。
+- `src/App.tsx` 负责登录、首页布局和数据展示。
+- 开发时前端请求 `/api`，由 Vite 代理转发到 `http://localhost:3000`。
