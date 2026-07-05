@@ -2,41 +2,4 @@
 setlocal
 
 cd /d "%~dp0.."
-
-echo ========================================
-echo ZakoInn database reset
-echo ========================================
-echo This script will DROP and recreate database: zakoinn
-echo.
-
-set "DB_USER=root"
-set "DB_PASSWORD="
-
-if exist ".env" (
-  for /f "usebackq tokens=1,* delims==" %%A in (".env") do (
-    if "%%A"=="DB_USER" set "DB_USER=%%B"
-    if "%%A"=="DB_PASSWORD" set "DB_PASSWORD=%%B"
-  )
-)
-
-if "%DB_PASSWORD%"=="" (
-  echo MySQL user: %DB_USER%
-  mysql --default-character-set=utf8mb4 -u %DB_USER% -p < scripts\reset-db.sql
-) else (
-  echo MySQL user: %DB_USER%
-  mysql --default-character-set=utf8mb4 -u %DB_USER% -p%DB_PASSWORD% < scripts\reset-db.sql
-)
-
-if errorlevel 1 (
-  echo.
-  echo Database reset failed.
-  echo Please check MySQL password, mysql command path, and SQL files.
-  pause
-  exit /b 1
-)
-
-echo.
-echo Database reset finished.
-echo.
-echo Starting backend...
-npm start
+node scripts\db-init.js --reset --seed --force-reset
