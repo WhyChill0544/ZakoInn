@@ -27,11 +27,19 @@ fi
 
 echo "MySQL user: $DB_USER"
 
+MYSQL_ARGS=(--default-character-set=utf8mb4 -u "$DB_USER")
+
 if [ -n "$DB_PASSWORD" ]; then
-  mysql --default-character-set=utf8mb4 -u "$DB_USER" -p"$DB_PASSWORD" < scripts/reset-db.sql
+  MYSQL_ARGS+=("-p$DB_PASSWORD")
 else
-  mysql --default-character-set=utf8mb4 -u "$DB_USER" -p < scripts/reset-db.sql
+  MYSQL_ARGS+=("-p")
 fi
+
+mysql "${MYSQL_ARGS[@]}" -e "DROP DATABASE IF EXISTS zakoinn; CREATE DATABASE zakoinn DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_0900_ai_ci;"
+mysql "${MYSQL_ARGS[@]}" < sql/schema.sql
+mysql "${MYSQL_ARGS[@]}" zakoinn < sql/seed.sql
+mysql "${MYSQL_ARGS[@]}" zakoinn < sql/triggers.sql
+mysql "${MYSQL_ARGS[@]}" zakoinn < sql/procedures.sql
 
 echo
 echo "Database reset finished."

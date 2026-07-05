@@ -21,10 +21,18 @@ if exist ".env" (
 
 if "%DB_PASSWORD%"=="" (
   echo MySQL user: %DB_USER%
-  mysql --default-character-set=utf8mb4 -u %DB_USER% -p < scripts\reset-db.sql
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p -e "DROP DATABASE IF EXISTS zakoinn; CREATE DATABASE zakoinn DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_0900_ai_ci;"
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p < sql\schema.sql
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p zakoinn < sql\seed.sql
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p zakoinn < sql\triggers.sql
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p zakoinn < sql\procedures.sql
 ) else (
   echo MySQL user: %DB_USER%
-  mysql --default-character-set=utf8mb4 -u %DB_USER% -p%DB_PASSWORD% < scripts\reset-db.sql
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p%DB_PASSWORD% -e "DROP DATABASE IF EXISTS zakoinn; CREATE DATABASE zakoinn DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_0900_ai_ci;"
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p%DB_PASSWORD% < sql\schema.sql
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p%DB_PASSWORD% zakoinn < sql\seed.sql
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p%DB_PASSWORD% zakoinn < sql\triggers.sql
+  mysql --default-character-set=utf8mb4 -u %DB_USER% -p%DB_PASSWORD% zakoinn < sql\procedures.sql
 )
 
 if errorlevel 1 (
