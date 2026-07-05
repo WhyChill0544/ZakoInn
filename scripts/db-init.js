@@ -100,9 +100,7 @@ function runMysql(sqlFilePath) {
     '--port',
     String(dbPort),
     '--user',
-    dbUser,
-    '--execute',
-    `source ${sqlFilePath.replace(/\\/g, '/')}`
+    dbUser
   ];
 
   const env = Object.assign({}, process.env);
@@ -114,7 +112,8 @@ function runMysql(sqlFilePath) {
   return spawnSync(mysqlBin, mysqlArgs, {
     cwd: rootDir,
     env,
-    stdio: 'inherit'
+    input: fs.readFileSync(sqlFilePath, 'utf8'),
+    stdio: ['pipe', 'inherit', 'inherit']
   });
 }
 
