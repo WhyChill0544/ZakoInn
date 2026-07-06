@@ -10,7 +10,7 @@ BEGIN
   DECLARE current_status VARCHAR(30);
 
   IF NEW.room_no IS NOT NULL THEN
-    SELECT status_code INTO current_status
+    SELECT room_status INTO current_status
     FROM room
     WHERE room_no = NEW.room_no;
 
@@ -18,7 +18,7 @@ BEGIN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '房间不存在';
     END IF;
 
-    IF NEW.status_code IN ('pending', 'living') AND current_status NOT IN ('available', 'cleaning') THEN
+    IF NEW.order_status IN ('待入住', '已入住') AND current_status NOT IN ('空闲', '打扫中') THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '当前房间不能开单';
     END IF;
   END IF;
@@ -29,9 +29,9 @@ CREATE TRIGGER trg_order_after_insert
 AFTER INSERT ON hotel_order
 FOR EACH ROW
 BEGIN
-  IF NEW.room_no IS NOT NULL AND (NEW.status_code = 'living' OR NEW.order_act_checkin IS NOT NULL) THEN
+  IF NEW.room_no IS NOT NULL AND (NEW.order_status = '已入住' OR NEW.order_act_checkin IS NOT NULL) THEN
     UPDATE room
-    SET status_code = 'occupied'
+    SET room_status = '已入住'
     WHERE room_no = NEW.room_no;
   END IF;
 END$$
@@ -41,21 +41,21 @@ CREATE TRIGGER trg_order_after_update
 AFTER UPDATE ON hotel_order
 FOR EACH ROW
 BEGIN
-  IF NEW.room_no IS NOT NULL AND (NEW.status_code = 'living' OR NEW.order_act_checkin IS NOT NULL) THEN
+  IF NEW.room_no IS NOT NULL AND (NEW.order_status = '已入住' OR NEW.order_act_checkin IS NOT NULL) THEN
     UPDATE room
-    SET status_code = 'occupied'
+    SET room_status = '已入住'
     WHERE room_no = NEW.room_no;
   END IF;
 
-  IF NEW.room_no IS NOT NULL AND OLD.status_code <> 'checked_out' AND NEW.status_code = 'checked_out' THEN
+  IF NEW.room_no IS NOT NULL AND OLD.order_status <> '已退房' AND NEW.order_status = '已退房' THEN
     UPDATE room
-    SET status_code = 'cleaning'
+    SET room_status = '打扫中'
     WHERE room_no = NEW.room_no;
   END IF;
 
-  IF NEW.room_no IS NOT NULL AND OLD.status_code <> 'cancelled' AND NEW.status_code = 'cancelled' THEN
+  IF NEW.room_no IS NOT NULL AND OLD.order_status <> '取消' AND NEW.order_status = '取消' THEN
     UPDATE room
-    SET status_code = 'available'
+    SET room_status = '空闲'
     WHERE room_no = NEW.room_no;
   END IF;
 END$$
@@ -65,23 +65,10 @@ CREATE TRIGGER trg_repair_after_insert
 AFTER INSERT ON repair
 FOR EACH ROW
 BEGIN
-  IF NEW.status_code IN ('pending', 'processing') THEN
+  IF NEW.repair_status IN ('待处理', '维修中') THEN
     UPDATE room
-    SET status_code = 'maintenance',
-        fault_desc = NEW.fault_desc
-    WHERE room_no = NEW.room_no;
-  END IF;
-END$$
-
-DROP TRIGGER IF EXISTS trg_repair_after_update$$
-CREATE TRIGGER trg_repair_after_update
-AFTER UPDATE ON repair
-FOR EACH ROW
-BEGIN
-  IF OLD.status_code <> 'finished' AND NEW.status_code = 'finished' THEN
-    UPDATE room
-    SET status_code = 'available',
-        fault_desc = NULL
+    SET room_status = '维修中',
+        fault_desc = NEW.repair_content
     WHERE room_no = NEW.room_no;
   END IF;
 END$$
@@ -91,12 +78,25 @@ CREATE TRIGGER trg_repair_before_update
 BEFORE UPDATE ON repair
 FOR EACH ROW
 BEGIN
-  IF OLD.status_code <> 'processing' AND NEW.status_code = 'processing' AND NEW.accept_time IS NULL THEN
-    SET NEW.accept_time = NOW();
+  IF OLD.repair_status <> '维修中' AND NEW.repair_status = '维修中' AND NEW.start_time IS NULL THEN
+    SET NEW.start_time = NOW();
   END IF;
 
-  IF OLD.status_code <> 'finished' AND NEW.status_code = 'finished' AND NEW.finish_time IS NULL THEN
+  IF OLD.repair_status <> '已修复' AND NEW.repair_status = '已修复' AND NEW.finish_time IS NULL THEN
     SET NEW.finish_time = NOW();
+  END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_repair_after_update$$
+CREATE TRIGGER trg_repair_after_update
+AFTER UPDATE ON repair
+FOR EACH ROW
+BEGIN
+  IF OLD.repair_status <> '已修复' AND NEW.repair_status = '已修复' THEN
+    UPDATE room
+    SET room_status = '空闲',
+        fault_desc = NULL
+    WHERE room_no = NEW.room_no;
   END IF;
 END$$
 
@@ -107,10 +107,10 @@ FOR EACH ROW
 BEGIN
   IF NEW.clean_status = '已打扫' THEN
     UPDATE room
-    SET status_code = 'available',
+    SET room_status = '空闲',
         clean_emp_id = NEW.emp_id
     WHERE room_no = NEW.room_no
-      AND status_code = 'cleaning';
+      AND room_status = '打扫中';
   END IF;
 END$$
 
@@ -135,8 +135,8 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '商品库存不足';
   END IF;
 
-  IF NEW.unit_price IS NULL OR NEW.unit_price = 0 THEN
-    SET NEW.unit_price = current_price;
+  IF NEW.consume_money IS NULL OR NEW.consume_money = 0 THEN
+    SET NEW.consume_money = current_price * NEW.consume_num;
   END IF;
 END$$
 
@@ -150,9 +150,9 @@ BEGIN
   WHERE goods_id = NEW.goods_id;
 END$$
 
-DROP TRIGGER IF EXISTS trg_payment_after_insert$$
-CREATE TRIGGER trg_payment_after_insert
-AFTER INSERT ON payment
+DROP TRIGGER IF EXISTS trg_income_after_insert$$
+CREATE TRIGGER trg_income_after_insert
+AFTER INSERT ON finance_income
 FOR EACH ROW
 BEGIN
   INSERT INTO sys_log
@@ -160,8 +160,8 @@ BEGIN
   VALUES
     (
       NEW.emp_id,
-      NEW.payment_type,
-      CONCAT('新增', NEW.payment_type, '流水，金额：', NEW.amount),
+      '收款',
+      CONCAT('新增收入流水，来源：', NEW.income_source, '，金额：', NEW.income_amount),
       NEW.pay_time,
       NULL
     );
