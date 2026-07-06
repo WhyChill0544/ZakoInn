@@ -244,15 +244,38 @@ CREATE TABLE IF NOT EXISTS room_consume (
   INDEX idx_consume_time (consume_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='客房商品消费明细表';
 
+CREATE TABLE IF NOT EXISTS repair_category (
+  category_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '故障类型主键',
+  category_code VARCHAR(30) NOT NULL UNIQUE COMMENT '故障类型编码',
+  category_name VARCHAR(50) NOT NULL UNIQUE COMMENT '故障类型名称'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='故障报修类型字典表';
+
+CREATE TABLE IF NOT EXISTS repair_priority (
+  priority_code VARCHAR(30) PRIMARY KEY COMMENT '报修优先级编码',
+  priority_name VARCHAR(30) NOT NULL UNIQUE COMMENT '报修优先级名称',
+  sort_order INT NOT NULL DEFAULT 0 COMMENT '排序值，数值越大越紧急'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='故障报修优先级字典表';
+
+CREATE TABLE IF NOT EXISTS repair_status (
+  status_code VARCHAR(30) PRIMARY KEY COMMENT '报修状态编码',
+  status_name VARCHAR(30) NOT NULL UNIQUE COMMENT '报修状态名称'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='故障报修状态字典表';
+
 CREATE TABLE IF NOT EXISTS repair (
   repair_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '报修单号',
   room_no VARCHAR(20) NOT NULL COMMENT '报修房间号',
   cust_id INT COMMENT '报修客户',
-  repair_content VARCHAR(255) NOT NULL COMMENT '故障报修内容',
+  reporter_emp_id INT COMMENT '登记报修员工',
+  category_id INT NOT NULL COMMENT '故障类型',
+  priority_code VARCHAR(30) NOT NULL DEFAULT 'normal' COMMENT '报修优先级',
+  status_code VARCHAR(30) NOT NULL DEFAULT 'pending' COMMENT '报修状态',
+  fault_title VARCHAR(80) NOT NULL COMMENT '故障标题',
+  fault_desc VARCHAR(255) NOT NULL COMMENT '故障描述',
+  contact_phone VARCHAR(20) COMMENT '报修联系人电话',
   repair_emp_id INT COMMENT '维修员工',
-  repair_status ENUM('待处理', '维修中', '已修复') NOT NULL DEFAULT '待处理' COMMENT '维修状态',
+  result_desc VARCHAR(255) COMMENT '维修结果说明',
   submit_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '报修提交时间',
-  start_time DATETIME COMMENT '维修开始时间',
+  accept_time DATETIME COMMENT '维修受理时间',
   finish_time DATETIME COMMENT '维修完成时间',
   CONSTRAINT fk_repair_room
     FOREIGN KEY (room_no) REFERENCES room(room_no)
@@ -260,12 +283,28 @@ CREATE TABLE IF NOT EXISTS repair (
   CONSTRAINT fk_repair_customer
     FOREIGN KEY (cust_id) REFERENCES customer(cust_id)
     ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT fk_repair_reporter
+    FOREIGN KEY (reporter_emp_id) REFERENCES employee(emp_id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT fk_repair_category
+    FOREIGN KEY (category_id) REFERENCES repair_category(category_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_repair_priority
+    FOREIGN KEY (priority_code) REFERENCES repair_priority(priority_code)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_repair_status
+    FOREIGN KEY (status_code) REFERENCES repair_status(status_code)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT fk_repair_employee
     FOREIGN KEY (repair_emp_id) REFERENCES employee(emp_id)
     ON UPDATE CASCADE ON DELETE SET NULL,
-  CONSTRAINT ck_3nf_repair_time CHECK (finish_time IS NULL OR start_time IS NULL OR finish_time >= start_time),
-  INDEX idx_repair_room_status (room_no, repair_status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='报修表';
+  CONSTRAINT ck_3nf_repair_accept_time CHECK (accept_time IS NULL OR accept_time >= submit_time),
+  CONSTRAINT ck_3nf_repair_finish_time CHECK (finish_time IS NULL OR finish_time >= submit_time),
+  INDEX idx_repair_room_status (room_no, status_code),
+  INDEX idx_repair_category (category_id),
+  INDEX idx_repair_priority (priority_code),
+  INDEX idx_repair_customer (cust_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='故障报修表单';
 
 CREATE TABLE IF NOT EXISTS clean_record (
   clean_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '打扫记录编号',

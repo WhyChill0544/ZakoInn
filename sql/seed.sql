@@ -50,6 +50,25 @@ INSERT IGNORE INTO finance_out_type (out_type_name) VALUES
   ('日用品采购'),
   ('其他');
 
+INSERT IGNORE INTO repair_category (category_code, category_name) VALUES
+  ('electrical', '电器故障'),
+  ('plumbing', '水暖故障'),
+  ('furniture', '家具损坏'),
+  ('network', '网络故障'),
+  ('cleaning', '清洁问题'),
+  ('other', '其他故障');
+
+INSERT IGNORE INTO repair_priority (priority_code, priority_name, sort_order) VALUES
+  ('low', '低', 10),
+  ('normal', '普通', 20),
+  ('urgent', '紧急', 30);
+
+INSERT IGNORE INTO repair_status (status_code, status_name) VALUES
+  ('pending', '待处理'),
+  ('processing', '维修中'),
+  ('finished', '已修复'),
+  ('cancelled', '已取消');
+
 INSERT IGNORE INTO employee
   (role_id, emp_name, emp_age, emp_sex, emp_salary, emp_address, emp_phone, emp_account, emp_pwd, emp_status, entry_time)
 VALUES

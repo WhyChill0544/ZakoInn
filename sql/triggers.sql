@@ -65,10 +65,10 @@ CREATE TRIGGER trg_repair_after_insert
 AFTER INSERT ON repair
 FOR EACH ROW
 BEGIN
-  IF NEW.repair_status IN ('待处理', '维修中') THEN
+  IF NEW.status_code IN ('pending', 'processing') THEN
     UPDATE room
     SET status_code = 'maintenance',
-        fault_desc = NEW.repair_content
+        fault_desc = NEW.fault_desc
     WHERE room_no = NEW.room_no;
   END IF;
 END$$
@@ -78,11 +78,25 @@ CREATE TRIGGER trg_repair_after_update
 AFTER UPDATE ON repair
 FOR EACH ROW
 BEGIN
-  IF OLD.repair_status <> '已修复' AND NEW.repair_status = '已修复' THEN
+  IF OLD.status_code <> 'finished' AND NEW.status_code = 'finished' THEN
     UPDATE room
     SET status_code = 'available',
         fault_desc = NULL
     WHERE room_no = NEW.room_no;
+  END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_repair_before_update$$
+CREATE TRIGGER trg_repair_before_update
+BEFORE UPDATE ON repair
+FOR EACH ROW
+BEGIN
+  IF OLD.status_code <> 'processing' AND NEW.status_code = 'processing' AND NEW.accept_time IS NULL THEN
+    SET NEW.accept_time = NOW();
+  END IF;
+
+  IF OLD.status_code <> 'finished' AND NEW.status_code = 'finished' AND NEW.finish_time IS NULL THEN
+    SET NEW.finish_time = NOW();
   END IF;
 END$$
 
