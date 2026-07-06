@@ -50,7 +50,7 @@ BEGIN
     FROM information_schema.columns
     WHERE table_schema = DATABASE()
       AND table_name = 'hotel_order'
-      AND column_name = 'status_code'
+      AND column_name = 'order_status'
   ) THEN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = '检测到旧版数据库结构，生产初始化已中止。请先编写迁移脚本，开发环境可使用 npm run reset-db。';
@@ -66,7 +66,7 @@ BEGIN
     FROM information_schema.columns
     WHERE table_schema = DATABASE()
       AND table_name = 'repair'
-      AND column_name = 'status_code'
+      AND column_name = 'repair_status'
   ) THEN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = '检测到旧版故障报修表结构，生产初始化已中止。请先编写迁移脚本，开发环境可使用 npm run reset-db。';
