@@ -761,6 +761,154 @@ BEGIN
   CALL proc_complaint_find_by_id(p_comp_id);
 END$$
 
+DROP PROCEDURE IF EXISTS proc_repair_list$$
+CREATE PROCEDURE proc_repair_list(
+  IN p_keyword VARCHAR(100),
+  IN p_room_no VARCHAR(20),
+  IN p_status_code VARCHAR(30),
+  IN p_category_code VARCHAR(30),
+  IN p_priority_code VARCHAR(30),
+  IN p_cust_id INT
+)
+BEGIN
+  SELECT r.repair_id, r.room_no, r.cust_id, c.cust_name,
+         r.reporter_emp_id, reporter.emp_name AS reporter_name,
+         r.category_id, rc.category_code, rc.category_name,
+         r.priority_code, rp.priority_name,
+         r.status_code, rs.status_name,
+         r.fault_title, r.fault_desc, r.contact_phone,
+         r.repair_emp_id, repairer.emp_name AS repair_emp_name,
+         r.result_desc, r.submit_time, r.accept_time, r.finish_time
+  FROM repair r
+  INNER JOIN repair_category rc ON rc.category_id = r.category_id
+  INNER JOIN repair_priority rp ON rp.priority_code = r.priority_code
+  INNER JOIN repair_status rs ON rs.status_code = r.status_code
+  LEFT JOIN customer c ON c.cust_id = r.cust_id
+  LEFT JOIN employee reporter ON reporter.emp_id = r.reporter_emp_id
+  LEFT JOIN employee repairer ON repairer.emp_id = r.repair_emp_id
+  WHERE (p_keyword IS NULL
+         OR r.room_no LIKE CONCAT('%', p_keyword, '%')
+         OR r.fault_title LIKE CONCAT('%', p_keyword, '%')
+         OR r.fault_desc LIKE CONCAT('%', p_keyword, '%'))
+    AND (p_room_no IS NULL OR r.room_no = p_room_no)
+    AND (p_status_code IS NULL OR r.status_code = p_status_code OR rs.status_name = p_status_code)
+    AND (p_category_code IS NULL OR rc.category_code = p_category_code OR rc.category_name = p_category_code)
+    AND (p_priority_code IS NULL OR r.priority_code = p_priority_code OR rp.priority_name = p_priority_code)
+    AND (p_cust_id IS NULL OR r.cust_id = p_cust_id)
+  ORDER BY r.repair_id DESC;
+END$$
+
+DROP PROCEDURE IF EXISTS proc_repair_find_by_id$$
+CREATE PROCEDURE proc_repair_find_by_id(
+  IN p_repair_id INT
+)
+BEGIN
+  SELECT r.repair_id, r.room_no, r.cust_id, c.cust_name,
+         r.reporter_emp_id, reporter.emp_name AS reporter_name,
+         r.category_id, rc.category_code, rc.category_name,
+         r.priority_code, rp.priority_name,
+         r.status_code, rs.status_name,
+         r.fault_title, r.fault_desc, r.contact_phone,
+         r.repair_emp_id, repairer.emp_name AS repair_emp_name,
+         r.result_desc, r.submit_time, r.accept_time, r.finish_time
+  FROM repair r
+  INNER JOIN repair_category rc ON rc.category_id = r.category_id
+  INNER JOIN repair_priority rp ON rp.priority_code = r.priority_code
+  INNER JOIN repair_status rs ON rs.status_code = r.status_code
+  LEFT JOIN customer c ON c.cust_id = r.cust_id
+  LEFT JOIN employee reporter ON reporter.emp_id = r.reporter_emp_id
+  LEFT JOIN employee repairer ON repairer.emp_id = r.repair_emp_id
+  WHERE r.repair_id = p_repair_id
+  LIMIT 1;
+END$$
+
+DROP PROCEDURE IF EXISTS proc_repair_create$$
+CREATE PROCEDURE proc_repair_create(
+  IN p_room_no VARCHAR(20),
+  IN p_cust_id INT,
+  IN p_reporter_emp_id INT,
+  IN p_category_id INT,
+  IN p_category_code VARCHAR(30),
+  IN p_priority_code VARCHAR(30),
+  IN p_fault_title VARCHAR(80),
+  IN p_fault_desc VARCHAR(255),
+  IN p_contact_phone VARCHAR(20),
+  IN p_repair_emp_id INT
+)
+BEGIN
+  DECLARE v_repair_id INT;
+  DECLARE v_category_id INT;
+  DECLARE v_priority_code VARCHAR(30);
+
+  SET v_category_id = (
+    SELECT category_id
+    FROM repair_category
+    WHERE category_id = p_category_id
+       OR category_code = p_category_code
+       OR category_name = p_category_code
+    LIMIT 1
+  );
+
+  SET v_priority_code = (
+    SELECT priority_code
+    FROM repair_priority
+    WHERE priority_code = IFNULL(p_priority_code, 'normal')
+       OR priority_name = IFNULL(p_priority_code, 'normal')
+    LIMIT 1
+  );
+
+  IF v_category_id IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '故障分类不存在';
+  END IF;
+
+  IF v_priority_code IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '报修优先级不存在';
+  END IF;
+
+  INSERT INTO repair (
+    room_no, cust_id, reporter_emp_id, category_id, priority_code,
+    status_code, fault_title, fault_desc, contact_phone, repair_emp_id
+  )
+  VALUES (
+    p_room_no, p_cust_id, p_reporter_emp_id, v_category_id, v_priority_code,
+    'pending', p_fault_title, p_fault_desc, p_contact_phone, p_repair_emp_id
+  );
+
+  SET v_repair_id = LAST_INSERT_ID();
+  CALL proc_repair_find_by_id(v_repair_id);
+END$$
+
+DROP PROCEDURE IF EXISTS proc_repair_handle$$
+CREATE PROCEDURE proc_repair_handle(
+  IN p_repair_id INT,
+  IN p_status_code VARCHAR(30),
+  IN p_repair_emp_id INT,
+  IN p_result_desc VARCHAR(255)
+)
+BEGIN
+  DECLARE v_status_code VARCHAR(30);
+
+  SET v_status_code = (
+    SELECT status_code
+    FROM repair_status
+    WHERE status_code = p_status_code
+       OR status_name = p_status_code
+    LIMIT 1
+  );
+
+  IF v_status_code IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '报修状态不存在';
+  END IF;
+
+  UPDATE repair
+  SET status_code = v_status_code,
+      repair_emp_id = IFNULL(p_repair_emp_id, repair_emp_id),
+      result_desc = IFNULL(p_result_desc, result_desc)
+  WHERE repair_id = p_repair_id;
+
+  CALL proc_repair_find_by_id(p_repair_id);
+END$$
+
 DROP PROCEDURE IF EXISTS proc_dashboard_overview$$
 CREATE PROCEDURE proc_dashboard_overview(
   IN p_stat_date DATE

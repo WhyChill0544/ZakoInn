@@ -17,6 +17,7 @@ var feesRouter = require('./routes/fees');
 var ordersRouter = require('./routes/orders');
 var customersRouter = require('./routes/customers');
 var complaintsRouter = require('./routes/complaints');
+var maintenanceReqRouter = require('./routes/maintenance_req');
 
 var app = express();
 
@@ -40,6 +41,7 @@ app.use('/fees', authenticateSession, feesRouter);
 app.use('/orders', authenticateSession, ordersRouter);
 app.use('/customers', authenticateSession, customersRouter);
 app.use('/complaints', authenticateSession, complaintsRouter);
+app.use('/repairs', authenticateSession, maintenanceReqRouter);
 
 // Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
