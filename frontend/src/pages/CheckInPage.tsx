@@ -4,7 +4,7 @@ import { createCheckIn, getCheckIns, getRooms } from '../api'
 import type { CheckInFormData, Order, Room } from '../api'
 import { DataTable } from '../components/DataTable'
 import { InputField, SelectField } from '../components/FormField'
-import { formatDateTime, formatMoney, orderAmount, roomPrice } from '../components/format'
+import { formatDateTime, formatMoney, orderAmount, orderStatus, roomPrice } from '../components/format'
 import { MessageBar } from '../components/MessageBar'
 import { Panel } from '../components/Panel'
 import { StatusBadge } from '../components/StatusBadge'
@@ -20,7 +20,7 @@ const emptyCheckInForm: CheckInFormData = {
   depositAmount: '100',
 }
 
-// 入住办理：把实名信息、房间、押金和预计退房时间提交给后端存储过程。
+// 入住办理：填写实名信息，但后端最终用身份证号核对住客管理中的实名档案。
 export function CheckInPage({ token }: { token: string }) {
   const [rooms, setRooms] = useState<Room[]>([])
   const [orders, setOrders] = useState<Order[]>([])
@@ -48,6 +48,10 @@ export function CheckInPage({ token }: { token: string }) {
   async function saveCheckIn() {
     setMessage('')
     setError('')
+    if (!form.cust_name || !form.cust_phone || !form.cust_idcard || !form.room_no || !form.checkout_time) {
+      setError('请填写姓名、手机号、身份证号、入住房间和预计退房时间')
+      return
+    }
     try {
       await createCheckIn(token, form)
       setForm(emptyCheckInForm)
@@ -64,7 +68,7 @@ export function CheckInPage({ token }: { token: string }) {
   )
 
   const livingOrders = useMemo(
-    () => orders.filter((order) => (order.status_code || order.order_status) === 'living').length,
+    () => orders.filter((order) => ['living', '已入住'].includes(orderStatus(order) || '')).length,
     [orders],
   )
 
@@ -75,23 +79,28 @@ export function CheckInPage({ token }: { token: string }) {
 
       <div className="process-steps">
         <div><strong>1</strong><span>选择空房</span></div>
-        <div><strong>2</strong><span>登记实名资料</span></div>
+        <div><strong>2</strong><span>填写实名信息</span></div>
         <div><strong>3</strong><span>确认押金和退房时间</span></div>
       </div>
 
       <div className="summary-strip">
         <span>可选空房 <strong>{rooms.length}</strong></span>
+        <span>认证方式 <strong>身份证核验</strong></span>
         <span>当前在住 <strong>{livingOrders}</strong></span>
         <span>默认押金 <strong>{formatMoney(form.depositAmount)}</strong></span>
       </div>
 
       <Panel title="办理入住" subtitle="Check in" action={<button type="button" onClick={saveCheckIn}><ClipboardCheck size={16} />确认入住</button>}>
+        <div className="form-section-title">实名认证信息</div>
         <div className="form-grid">
-          <InputField label="住客姓名" required value={form.cust_name} onChange={(value) => setForm({ ...form, cust_name: value })} />
-          <InputField label="手机号" required value={form.cust_phone} onChange={(value) => setForm({ ...form, cust_phone: value })} />
-          <InputField label="身份证号" required value={form.cust_idcard} onChange={(value) => setForm({ ...form, cust_idcard: value })} />
+          <InputField label="住客姓名" required value={form.cust_name || ''} onChange={(value) => setForm({ ...form, cust_name: value })} />
           <SelectField label="性别" value={form.cust_sex || '男'} options={[{ value: '男', label: '男' }, { value: '女', label: '女' }]} onChange={(value) => setForm({ ...form, cust_sex: value })} />
+          <InputField label="手机号" required value={form.cust_phone || ''} onChange={(value) => setForm({ ...form, cust_phone: value })} />
+          <InputField label="身份证号" required value={form.cust_idcard} onChange={(value) => setForm({ ...form, cust_idcard: value })} />
           <InputField label="年龄" value={form.cust_age || ''} onChange={(value) => setForm({ ...form, cust_age: value })} />
+        </div>
+        <div className="form-section-title">入住信息</div>
+        <div className="form-grid">
           <label className="form-field">
             <span>入住房间<b>*</b></span>
             <select required value={form.room_no} onChange={(event) => setForm({ ...form, room_no: event.target.value })}>
@@ -106,10 +115,14 @@ export function CheckInPage({ token }: { token: string }) {
           <InputField label="预计退房时间" required type="datetime-local" value={form.checkout_time} onChange={(value) => setForm({ ...form, checkout_time: value })} />
           <InputField label="押金" value={form.depositAmount || ''} onChange={(value) => setForm({ ...form, depositAmount: value })} />
         </div>
+        <div className="hint-box">
+          姓名、性别和手机号用于前台核对登记；系统会用身份证号到“住客管理”中核对实名档案。
+          身份证号存在则办理入住，不存在则后端会拒绝办理，请先完成住客实名认证。
+        </div>
         {selectedRoom ? (
           <div className="hint-box">
             已选择 {selectedRoom.room_no}，房型 {selectedRoom.room_type || '-'}，房价 {formatMoney(roomPrice(selectedRoom))}。
-            请核对住客实名资料后再确认入住。
+            请确认身份证号已经在住客管理中登记后再提交。
           </div>
         ) : null}
       </Panel>
@@ -123,7 +136,7 @@ export function CheckInPage({ token }: { token: string }) {
             order.room_no || '-',
             formatMoney(orderAmount(order)),
             formatMoney(order.deposit),
-            <StatusBadge key={order.order_id} status={order.status_code || order.order_status} />,
+            <StatusBadge key={order.order_id} status={orderStatus(order)} />,
             formatDateTime(order.expected_checkout_time),
           ])}
         />

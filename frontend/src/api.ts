@@ -72,6 +72,8 @@ export interface Order {
   room_type?: string | null
   order_status?: string | null
   status_code?: string | null
+  status?: string | null
+  status_name?: string | null
   order_price?: number | string | null
   room_rate?: number | string | null
   deposit?: number | string | null
@@ -113,6 +115,8 @@ export interface Complaint {
   cust_name?: string | null
   status_code?: string | null
   complaint_status?: string | null
+  status?: string | null
+  status_name?: string | null
   comp_desc?: string
   emp_id?: number | string | null
   res_desc?: string | null
@@ -142,8 +146,8 @@ export interface CustomerFormData {
 }
 
 export interface CheckInFormData {
-  cust_name: string
-  cust_phone: string
+  cust_name?: string
+  cust_phone?: string
   cust_idcard: string
   cust_sex?: string
   cust_age?: string

@@ -4,7 +4,7 @@ import { getOrderDetail, getOrders } from '../api'
 import type { Order } from '../api'
 import { DataTable } from '../components/DataTable'
 import { StatusBadge } from '../components/StatusBadge'
-import { displayStatus, formatDateTime, formatMoney, consumeAmount, orderAmount } from '../components/format'
+import { displayStatus, formatDateTime, formatMoney, consumeAmount, orderAmount, orderStatus } from '../components/format'
 import { MessageBar } from '../components/MessageBar'
 import { Modal } from '../components/Modal'
 import { Panel } from '../components/Panel'
@@ -40,9 +40,9 @@ export function OrdersPage({ token }: { token: string }) {
   const orderSummary = useMemo(
     () => ({
       total: orders.length,
-      pending: orders.filter((order) => (order.status_code || order.order_status) === 'pending').length,
-      living: orders.filter((order) => (order.status_code || order.order_status) === 'living').length,
-      checkedOut: orders.filter((order) => (order.status_code || order.order_status) === 'checked_out').length,
+      pending: orders.filter((order) => ['pending', '待入住'].includes(orderStatus(order) || '')).length,
+      living: orders.filter((order) => ['living', '已入住'].includes(orderStatus(order) || '')).length,
+      checkedOut: orders.filter((order) => ['checked_out', '已退房'].includes(orderStatus(order) || '')).length,
       amount: orders.reduce((sum, order) => sum + Number(orderAmount(order) || 0), 0),
     }),
     [orders],
@@ -80,7 +80,7 @@ export function OrdersPage({ token }: { token: string }) {
             order.room_no || '-',
             formatMoney(orderAmount(order)),
             formatMoney(order.deposit),
-            <StatusBadge key={`${order.order_id}-status`} status={order.status_code || order.order_status} />,
+            <StatusBadge key={`${order.order_id}-status`} status={orderStatus(order)} />,
             <button key={`${order.order_id}-detail`} type="button" onClick={() => showDetail(order.order_id)}><Eye size={15} />详情</button>,
           ])}
         />
@@ -93,7 +93,7 @@ export function OrdersPage({ token }: { token: string }) {
               <p>住客：{selectedOrder.cust_name || '-'}</p>
               <p>房间：{selectedOrder.room_no || '-'}</p>
               <p>押金：{formatMoney(selectedOrder.deposit)}</p>
-              <p>状态：{displayStatus(selectedOrder.status_code || selectedOrder.order_status)}</p>
+              <p>状态：{displayStatus(orderStatus(selectedOrder))}</p>
               <p>预计入住：{formatDateTime(selectedOrder.order_re_checkin)}</p>
               <p>预计退房：{formatDateTime(selectedOrder.expected_checkout_time)}</p>
               <p>实际入住：{formatDateTime(selectedOrder.order_act_checkin)}</p>

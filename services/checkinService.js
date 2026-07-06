@@ -21,8 +21,8 @@ function mapCheckInInput(body, user) {
 // 办理入住，实际会调用 proc_check_in 存储过程。
 async function createCheckIn(body, user) {
   var checkInData = mapCheckInInput(body, user);
-  if (!checkInData.cust_name || !checkInData.cust_phone || !checkInData.cust_idcard || !checkInData.room_no || !checkInData.checkout_time) {
-    throw new AppError(400, '客户姓名、电话、身份证号、房间号和预计退房时间不能为空');
+  if (!checkInData.cust_idcard || !checkInData.room_no || !checkInData.checkout_time) {
+    throw new AppError(400, '身份证号、房间号和预计退房时间不能为空');
   }
   return checkinModel.callCheckIn(checkInData);
 }

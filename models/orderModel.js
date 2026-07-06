@@ -12,6 +12,18 @@ function normalizeStatus(status) {
   return STATUS_MAP[status] || status;
 }
 
+// 存储过程返回 status/status_name，这里补成前端常用的 order_status/status_code。
+function attachOrderStatusFields(order) {
+  if (!order) {
+    return order;
+  }
+
+  var statusText = order.order_status || order.status_name || order.status || null;
+  order.order_status = statusText;
+  order.status_code = statusText;
+  return order;
+}
+
 // 调用 proc_order_list 查询订单列表。
 async function list(filters) {
   var procedureResult = await procedure.call('CALL proc_order_list(?, ?, ?, ?)', [
@@ -21,7 +33,7 @@ async function list(filters) {
     filters.endDate || null
   ]);
 
-  return procedure.firstResult(procedureResult);
+  return procedure.firstResult(procedureResult).map(attachOrderStatusFields);
 }
 
 // 调用 proc_order_detail 查询订单详情，并组装收入流水和消费明细。
@@ -37,6 +49,7 @@ async function findById(id) {
     return null;
   }
 
+  attachOrderStatusFields(orderDetail);
   orderDetail.incomes = incomeRows;
   orderDetail.consumes = consumeRows;
   return orderDetail;

@@ -29,26 +29,27 @@ BEGIN
   DECLARE v_order_id INT;
   DECLARE v_room_type VARCHAR(50);
   DECLARE v_room_price DECIMAL(10, 2);
+  DECLARE v_cust_name VARCHAR(50);
+  DECLARE v_cust_phone VARCHAR(20);
+  DECLARE v_cust_sex VARCHAR(10);
+  DECLARE v_cust_age INT;
 
-  SELECT cust_id INTO v_cust_id
+  SELECT cust_id, cust_name, cust_phone, cust_sex, cust_age
+    INTO v_cust_id, v_cust_name, v_cust_phone, v_cust_sex, v_cust_age
   FROM customer
   WHERE cust_idcard = p_cust_idcard
   LIMIT 1;
 
   IF v_cust_id IS NULL THEN
-    INSERT INTO customer
-      (cust_name, cust_age, cust_phone, cust_idcard, reserve_room_type, live_room_no, checkin_time, checkout_time, cust_sex)
-    SELECT p_cust_name, p_cust_age, p_cust_phone, p_cust_idcard, room_type, p_room_no, p_checkin_time, p_checkout_time, p_cust_sex
-    FROM room
-    WHERE room_no = p_room_no;
-    SET v_cust_id = LAST_INSERT_ID();
-  ELSE
-    UPDATE customer
-    SET live_room_no = p_room_no,
-        checkin_time = p_checkin_time,
-        checkout_time = p_checkout_time
-    WHERE cust_id = v_cust_id;
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = '该身份证号未完成住客实名认证，请先到住客管理登记';
   END IF;
+
+  UPDATE customer
+  SET live_room_no = p_room_no,
+      checkin_time = p_checkin_time,
+      checkout_time = p_checkout_time
+  WHERE cust_id = v_cust_id;
 
   SELECT room_type, room_price
     INTO v_room_type, v_room_price
@@ -60,7 +61,7 @@ BEGIN
     (cust_id, cust_name, cust_idcard, order_room_type, room_no, order_re_checkin,
      expected_checkout_time, order_price, order_status, deposit, emp_id, pay_type, order_act_checkin)
   VALUES
-    (v_cust_id, p_cust_name, p_cust_idcard, v_room_type, p_room_no, p_checkin_time,
+    (v_cust_id, v_cust_name, p_cust_idcard, v_room_type, p_room_no, p_checkin_time,
      p_checkout_time, v_room_price, '已入住', IFNULL(p_deposit, 0), p_emp_id, '现金支付', p_checkin_time);
 
   SET v_order_id = LAST_INSERT_ID();

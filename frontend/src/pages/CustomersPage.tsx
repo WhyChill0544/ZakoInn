@@ -7,6 +7,7 @@ import { InputField, SelectField } from '../components/FormField'
 import { MessageBar } from '../components/MessageBar'
 import { Modal } from '../components/Modal'
 import { Panel } from '../components/Panel'
+import { VipBadge } from '../components/VipBadge'
 
 const emptyCustomerForm: CustomerFormData = {
   name: '',
@@ -28,6 +29,14 @@ function customerToForm(customer: Customer): CustomerFormData {
     vipLevel: customer.vip_level || customer.vip_name || '普通',
     remark: customer.cust_remark || '',
   }
+}
+
+function customerVipLevel(customer: Customer) {
+  return customer.vip_level || customer.vip_name || '普通'
+}
+
+function isVipCustomer(customer: Customer) {
+  return customerVipLevel(customer) !== '普通'
 }
 
 // 住客管理：维护实名资料，供入住办理和订单查询使用。
@@ -82,7 +91,7 @@ export function CustomersPage({ token }: { token: string }) {
   const customerSummary = useMemo(
     () => ({
       total: customers.length,
-      vip: customers.filter((customer) => customer.vip_level || customer.vip_name).length,
+      vip: customers.filter(isVipCustomer).length,
       missingRemark: customers.filter((customer) => !customer.cust_remark).length,
     }),
     [customers],
@@ -122,7 +131,7 @@ export function CustomersPage({ token }: { token: string }) {
             customer.cust_phone || '-',
             customer.cust_idcard || '-',
             customer.cust_sex || '-',
-            customer.vip_level || customer.vip_name || '-',
+            <VipBadge key={`${customer.cust_id}-vip`} level={customerVipLevel(customer)} />,
             customer.cust_remark || '-',
             <div className="row-actions" key={`${customer.cust_id}-actions`}>
               <button type="button" onClick={() => setViewingCustomer(customer)}><Eye size={15} />详情</button>
@@ -140,7 +149,7 @@ export function CustomersPage({ token }: { token: string }) {
             <p>电话：{viewingCustomer.cust_phone || '-'}</p>
             <p>性别：{viewingCustomer.cust_sex || '-'}</p>
             <p>年龄：{viewingCustomer.cust_age || '-'}</p>
-            <p>会员：{viewingCustomer.vip_level || viewingCustomer.vip_name || '-'}</p>
+            <p>会员：<VipBadge level={customerVipLevel(viewingCustomer)} /></p>
             <p>证件：{viewingCustomer.cust_idcard || '-'}</p>
             <p>备注：{viewingCustomer.cust_remark || '-'}</p>
           </div>
