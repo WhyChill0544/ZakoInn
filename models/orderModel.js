@@ -24,21 +24,11 @@ function attachOrderStatusFields(order) {
   return order;
 }
 
-// 调用 proc_order_list 查询订单列表。
-async function list(filters) {
-  var procedureResult = await procedure.call('CALL proc_order_list(?, ?, ?, ?)', [
-    filters.keyword || null,
-    filters.status ? normalizeStatus(filters.status) : null,
-    filters.startDate || null,
-    filters.endDate || null
-  ]);
-
-  return procedure.firstResult(procedureResult).map(attachOrderStatusFields);
+function hasFlag(data, key) {
+  return Object.prototype.hasOwnProperty.call(data, key) ? 1 : 0;
 }
 
-// 调用 proc_order_detail 查询订单详情，并组装收入流水和消费明细。
-async function findById(id) {
-  var procedureResult = await procedure.call('CALL proc_order_detail(?)', [id]);
+function firstOrderFromProcedure(procedureResult) {
   var resultSets = procedureResult[0];
   var orderRows = resultSets[0] || [];
   var incomeRows = resultSets[1] || [];
@@ -55,8 +45,56 @@ async function findById(id) {
   return orderDetail;
 }
 
+// 调用 proc_order_list 查询订单列表。
+async function list(filters) {
+  var procedureResult = await procedure.call('CALL proc_order_list(?, ?, ?, ?)', [
+    filters.keyword || null,
+    filters.status ? normalizeStatus(filters.status) : null,
+    filters.startDate || null,
+    filters.endDate || null
+  ]);
+
+  return procedure.firstResult(procedureResult).map(attachOrderStatusFields);
+}
+
+// 调用 proc_order_detail 查询订单详情，并组装收入流水和消费明细。
+async function findById(id) {
+  var procedureResult = await procedure.call('CALL proc_order_detail(?)', [id]);
+  return firstOrderFromProcedure(procedureResult);
+}
+
+// 调用 proc_order_update 修改订单基础信息。
+async function update(id, orderData) {
+  var procedureResult = await procedure.call(
+    'CALL proc_order_update(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [
+      id,
+      hasFlag(orderData, 'room_no'),
+      orderData.room_no || null,
+      hasFlag(orderData, 'expected_checkout_time'),
+      orderData.expected_checkout_time || null,
+      hasFlag(orderData, 'order_price'),
+      orderData.order_price,
+      hasFlag(orderData, 'deposit'),
+      orderData.deposit,
+      hasFlag(orderData, 'order_status'),
+      orderData.order_status ? normalizeStatus(orderData.order_status) : null
+    ]
+  );
+
+  return firstOrderFromProcedure(procedureResult);
+}
+
+// 调用 proc_order_cancel 取消错误订单。
+async function cancel(id) {
+  var procedureResult = await procedure.call('CALL proc_order_cancel(?)', [id]);
+  return firstOrderFromProcedure(procedureResult);
+}
+
 module.exports = {
   normalizeStatus: normalizeStatus,
   list: list,
-  findById: findById
+  findById: findById,
+  update: update,
+  cancel: cancel
 };

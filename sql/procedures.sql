@@ -300,6 +300,74 @@ BEGIN
   ORDER BY rc.consume_id;
 END$$
 
+-- 修改订单基础信息。has 参数用于区分“不修改该字段”和“主动传空值”。
+DROP PROCEDURE IF EXISTS proc_order_update$$
+CREATE PROCEDURE proc_order_update(
+  IN p_order_id INT,
+  IN p_has_room_no TINYINT, IN p_room_no VARCHAR(20),
+  IN p_has_expected_checkout_time TINYINT, IN p_expected_checkout_time DATETIME,
+  IN p_has_order_price TINYINT, IN p_order_price DECIMAL(10, 2),
+  IN p_has_deposit TINYINT, IN p_deposit DECIMAL(10, 2),
+  IN p_has_order_status TINYINT, IN p_order_status VARCHAR(30)
+)
+BEGIN
+  DECLARE v_old_room_no VARCHAR(20);
+  DECLARE v_new_room_no VARCHAR(20);
+  DECLARE v_status VARCHAR(30);
+
+  SELECT room_no, order_status
+    INTO v_old_room_no, v_status
+  FROM hotel_order
+  WHERE order_id = p_order_id
+  LIMIT 1;
+
+  SET v_new_room_no = IF(p_has_room_no = 1, p_room_no, v_old_room_no);
+
+  UPDATE hotel_order
+  SET room_no = IF(p_has_room_no = 1, p_room_no, room_no),
+      expected_checkout_time = IF(p_has_expected_checkout_time = 1, p_expected_checkout_time, expected_checkout_time),
+      order_price = IF(p_has_order_price = 1, IFNULL(p_order_price, 0), order_price),
+      deposit = IF(p_has_deposit = 1, IFNULL(p_deposit, 0), deposit),
+      order_status = IF(p_has_order_status = 1, p_order_status, order_status)
+  WHERE order_id = p_order_id;
+
+  IF p_has_room_no = 1 AND v_old_room_no IS NOT NULL AND (p_room_no IS NULL OR v_old_room_no <> p_room_no) THEN
+    UPDATE room SET room_status = '空闲' WHERE room_no = v_old_room_no;
+  END IF;
+
+  IF p_has_room_no = 1 AND v_new_room_no IS NOT NULL AND (p_has_order_status = 0 OR p_order_status = '已入住' OR v_status = '已入住') THEN
+    UPDATE room SET room_status = '已入住' WHERE room_no = v_new_room_no;
+  END IF;
+
+  IF p_has_order_status = 1 AND p_order_status = '取消' AND v_new_room_no IS NOT NULL THEN
+    UPDATE room SET room_status = '空闲' WHERE room_no = v_new_room_no;
+  END IF;
+
+  CALL proc_order_detail(p_order_id);
+END$$
+
+-- 取消错误订单，并把关联房间恢复为空闲。
+DROP PROCEDURE IF EXISTS proc_order_cancel$$
+CREATE PROCEDURE proc_order_cancel(IN p_order_id INT)
+BEGIN
+  DECLARE v_room_no VARCHAR(20);
+
+  SELECT room_no INTO v_room_no
+  FROM hotel_order
+  WHERE order_id = p_order_id
+  LIMIT 1;
+
+  UPDATE hotel_order
+  SET order_status = '取消'
+  WHERE order_id = p_order_id;
+
+  IF v_room_no IS NOT NULL THEN
+    UPDATE room SET room_status = '空闲' WHERE room_no = v_room_no;
+  END IF;
+
+  CALL proc_order_detail(p_order_id);
+END$$
+
 DROP PROCEDURE IF EXISTS proc_add_room_consume$$
 CREATE PROCEDURE proc_add_room_consume(IN p_order_id INT, IN p_room_no VARCHAR(20), IN p_goods_id INT, IN p_consume_num INT)
 BEGIN

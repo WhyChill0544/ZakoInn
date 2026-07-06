@@ -70,4 +70,63 @@ router.get('/', orderController.list);
  */
 router.get('/:id', orderController.detail);
 
+/**
+ * @swagger
+ * /orders/{id}:
+ *   patch:
+ *     summary: 修改订单基础信息
+ *     tags: [订单查询]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               roomNo:
+ *                 type: string
+ *               expectedCheckoutTime:
+ *                 type: string
+ *                 format: date-time
+ *               orderPrice:
+ *                 type: number
+ *               deposit:
+ *                 type: number
+ *               status:
+ *                 type: string
+ *                 enum: [pending, living, checked_out, cancelled]
+ *     responses:
+ *       200:
+ *         description: 修改后的订单详情
+ */
+router.patch('/:id', orderController.update);
+
+/**
+ * @swagger
+ * /orders/{id}/cancel:
+ *   post:
+ *     summary: 取消错误订单
+ *     tags: [订单查询]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: 取消后的订单详情
+ */
+router.post('/:id/cancel', orderController.cancel);
+
 module.exports = router;

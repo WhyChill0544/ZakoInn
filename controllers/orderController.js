@@ -25,7 +25,19 @@ function detail(req, res, next) {
   handle(next, res, orderService.getOrder(req.params.id));
 }
 
+// PATCH /orders/:id：修改订单基础信息。
+function update(req, res, next) {
+  handle(next, res, orderService.updateOrder(req.params.id, req.body));
+}
+
+// POST /orders/:id/cancel：取消错误订单。
+function cancel(req, res, next) {
+  handle(next, res, orderService.cancelOrder(req.params.id));
+}
+
 module.exports = {
   list: list,
-  detail: detail
+  detail: detail,
+  update: update,
+  cancel: cancel
 };

@@ -86,6 +86,14 @@ export interface Order {
   consumes?: ConsumeRecord[]
 }
 
+export interface OrderUpdateData {
+  roomNo?: string
+  expectedCheckoutTime?: string
+  orderPrice?: string
+  deposit?: string
+  status?: string
+}
+
 export interface ConsumeRecord {
   consume_id: number | string
   order_id?: number | string
@@ -303,6 +311,14 @@ export function getOrders(token: string, query?: RequestOptions['query']): Promi
 
 export function getOrderDetail(token: string, orderId: string | number): Promise<Order> {
   return request<Order>(`/orders/${orderId}`, { token })
+}
+
+export function updateOrder(token: string, orderId: string | number, data: OrderUpdateData): Promise<Order> {
+  return request<Order>(`/orders/${orderId}`, { token, method: 'PATCH', body: data })
+}
+
+export function cancelOrder(token: string, orderId: string | number): Promise<Order> {
+  return request<Order>(`/orders/${orderId}/cancel`, { token, method: 'POST', body: {} })
 }
 
 export function getCheckIns(token: string, query?: RequestOptions['query']): Promise<Order[]> {
