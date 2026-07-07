@@ -3,7 +3,6 @@ import type { FormEvent } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
   BedDouble,
-  Building2,
   ChevronDown,
   CircleDollarSign,
   ClipboardCheck,
@@ -72,7 +71,7 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { key: 'dashboard', labelZh: '首页统计', labelEn: 'Dashboard', helperZh: '今日经营', helperEn: 'Today' , icon: LayoutDashboard, roles: ['前台'] },
+  { key: 'dashboard', labelZh: '首页统计', labelEn: 'Dashboard', helperZh: '今日经营', helperEn: 'Today', icon: LayoutDashboard, roles: ['前台'] },
   { key: 'rooms', labelZh: '房间管理', labelEn: 'Rooms', helperZh: '房态房价', helperEn: 'Room status', icon: BedDouble, roles: ['前台'] },
   { key: 'customers', labelZh: '住客管理', labelEn: 'Guests', helperZh: '实名资料', helperEn: 'Identity records', icon: UserRound, roles: ['前台'] },
   { key: 'checkin', labelZh: '入住办理', labelEn: 'Check-in', helperZh: '登记入住', helperEn: 'Register stay', icon: ClipboardCheck, roles: ['前台'] },
@@ -154,12 +153,12 @@ function LoginPage({ language, onLogin }: LoginPageProps) {
     <main className="login-page">
       <section className="login-intro">
         <div className="login-logo">
-          <Building2 size={30} />
+          <img src="/mini_regent.png" alt="ZakoInn" />
           <span>ZakoInn</span>
         </div>
         <p className="section-kicker">Hotel PMS</p>
-        <h1>{chooseText(language, '小型宾馆管理系统', 'Small Hotel Management System')}</h1>
-        <p>{chooseText(language, '面向前台和管理员的后台工作台，集中处理房态、入住、订单、消费、投诉和财务统计。', 'A back-office workspace for front desk staff and administrators to manage rooms, check-ins, orders, charges, complaints, and finance.')}</p>
+        <h1>{chooseText(language, '优雅的管理你的小Inn', 'Small Hotel Management System')}</h1>
+        <p>{chooseText(language, '简单的后台管理系统，管理一家宾馆所需的几乎所有业务。', 'A back-office workspace for front desk staff and administrators to manage rooms, check-ins, orders, charges, complaints, and finance.')}</p>
         <div className="login-flow">
           <span>{chooseText(language, '查房态', 'Check rooms')}</span>
           <i />
@@ -174,8 +173,7 @@ function LoginPage({ language, onLogin }: LoginPageProps) {
       <form className="login-form" onSubmit={handleSubmit}>
         <div>
           <p className="section-kicker">{chooseText(language, '员工登录', 'Staff login')}</p>
-          <h2>{chooseText(language, '进入管理端', 'Enter admin')}</h2>
-          <span>{chooseText(language, '默认测试账号：admin / 123456', 'Default test account: admin / 123456')}</span>
+          <h2>{chooseText(language, '进入ZakoInn', 'Enter admin')}</h2>
         </div>
         <label className="form-field">
           <span>{chooseText(language, '账号', 'Account')}</span>
@@ -278,7 +276,7 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
       <aside className="sidebar">
         <div className="sidebar-title">
           <div className="brand-mark">
-            <Building2 size={23} />
+            <img src="/mini_regent.png" alt="ZakoInn" />
           </div>
           <div>
             <strong>ZakoInn</strong>
