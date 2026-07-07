@@ -86,10 +86,10 @@ source sql/triggers.sql;
 source sql/procedures.sql;
 ```
 
-## 5. 启动后端
+## 5. 启动前后端
 
 ```sh
-npm start
+npm run dev
 ```
 
 后端默认地址：
@@ -103,23 +103,16 @@ Swagger 接口文档：
 ```text
 http://localhost:3000/api-docs
 ```
+
 测试接口文档需要登录获得token后才可以使用
 
-## 6. 启动前端
-
-另开一个终端：
-
-```sh
-npm run dev
-```
-
-前端默认地址通常是：
+前端默认地址通常：
 
 ```text
 http://localhost:5173
 ```
 
-## 7. 项目目录说明
+## 6. 项目目录说明
 
 ```text
 bin/www              后端启动文件
@@ -134,12 +127,11 @@ scripts/             数据库初始化脚本
 frontend/            React 前端项目
 ```
 
-## 8. 常用测试流程
+## 7. 常用测试流程
 
 1. 执行 `npm run reset-db` 初始化数据库。
-2. 执行 `npm start` 启动后端。
+2. 执行 `npm run start` 启动后端。
 3. 浏览器里面打开 `http://localhost:3000/api-docs`。
 4. 先调用登录接口获取 token(登录密钥)。
 5. 点击 Swagger 右上角 Authorize，输入你获得的token。
 6. 测试 `GET /rooms`、`GET /orders`、`GET /dashboard` 等接口。
-
