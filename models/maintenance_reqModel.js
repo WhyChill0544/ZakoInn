@@ -46,9 +46,19 @@ async function handle(id, handleData) {
   return procedure.firstRow(procedureResult);
 }
 
+async function updateRemark(id, remark) {
+  var procedureResult = await procedure.call('CALL proc_repair_update_remark(?, ?)', [
+    id,
+    remark || ''
+  ]);
+
+  return procedure.firstRow(procedureResult);
+}
+
 module.exports = {
   list: list,
   findById: findById,
   create: create,
-  handle: handle
+  handle: handle,
+  updateRemark: updateRemark
 };

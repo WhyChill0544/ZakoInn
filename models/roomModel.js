@@ -3,7 +3,7 @@ var procedure = require('./procedure');
 var STATUS_MAP = {
   available: '空闲',
   occupied: '已入住',
-  cleaning: '打扫中',
+  cleaning: '待打扫',
   maintenance: '维修中',
   disabled: '停用'
 };

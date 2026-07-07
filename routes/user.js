@@ -27,7 +27,7 @@ var userController = require('../controllers/userController');
  *         name: role
  *         schema:
  *           type: string
- *           enum: [前台, 店长, 保洁, 维修, 财务, front_desk, manager, cleaner, maintenance, finance]
+ *           enum: [前台, admin, 保洁, 维修, front_desk, manager, cleaner, maintenance]
  *         description: 员工职位
  *       - in: query
  *         name: status
@@ -93,7 +93,7 @@ router.get('/:id', userController.detail);
  *                 description: 登录密码，后端会使用 bcrypt 加密后保存
  *               role:
  *                 type: string
- *                 enum: [前台, 店长, 保洁, 维修, 财务, front_desk, manager, cleaner, maintenance, finance]
+ *                 enum: [前台, admin, 保洁, 维修, front_desk, manager, cleaner, maintenance]
  *                 description: 员工职位
  *               phone:
  *                 type: string

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
   BedDouble,
   Building2,
+  ChevronDown,
   CircleDollarSign,
   ClipboardCheck,
   ClipboardList,
@@ -15,20 +16,26 @@ import {
   MessageSquareWarning,
   Moon,
   Search,
+  Sparkles,
   Sun,
+  UserPlus,
   UserRound,
+  Wrench,
 } from 'lucide-react'
 import { login } from './api'
 import type { LoginUser } from './api'
 import { MessageBar } from './components/MessageBar'
 import { CheckInPage } from './pages/CheckInPage'
 import { CheckoutPage } from './pages/CheckoutPage'
+import { CleaningPage } from './pages/CleaningPage'
 import { ComplaintsPage } from './pages/ComplaintsPage'
 import { CustomersPage } from './pages/CustomersPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { FinancePage } from './pages/FinancePage'
 import { OrdersPage } from './pages/OrdersPage'
+import { RepairsPage } from './pages/RepairsPage'
 import { RoomsPage } from './pages/RoomsPage'
+import { UsersPage } from './pages/UsersPage'
 import { chooseText, languageOptions } from './i18n'
 import type { LanguageKey } from './i18n'
 import './App.css'
@@ -47,6 +54,9 @@ type PageKey =
   | 'checkout'
   | 'complaints'
   | 'finance'
+  | 'repairs'
+  | 'cleaning'
+  | 'users'
 
 interface NavItem {
   key: PageKey
@@ -55,25 +65,41 @@ interface NavItem {
   helperZh: string
   helperEn: string
   icon: LucideIcon
+  roles?: string[]
 }
 
 const navItems: NavItem[] = [
-  { key: 'dashboard', labelZh: '首页统计', labelEn: 'Dashboard', helperZh: '今日经营', helperEn: 'Today' , icon: LayoutDashboard },
-  { key: 'rooms', labelZh: '房间管理', labelEn: 'Rooms', helperZh: '房态房价', helperEn: 'Room status', icon: BedDouble },
-  { key: 'customers', labelZh: '住客管理', labelEn: 'Guests', helperZh: '实名资料', helperEn: 'Identity records', icon: UserRound },
-  { key: 'checkin', labelZh: '入住办理', labelEn: 'Check-in', helperZh: '登记入住', helperEn: 'Register stay', icon: ClipboardCheck },
-  { key: 'orders', labelZh: '订单查询', labelEn: 'Orders', helperZh: '入住记录', helperEn: 'Stay records', icon: ClipboardList },
-  { key: 'checkout', labelZh: '消费退房', labelEn: 'Checkout', helperZh: '消费结算', helperEn: 'Billing', icon: CreditCard },
-  { key: 'complaints', labelZh: '投诉处理', labelEn: 'Complaints', helperZh: '登记跟进', helperEn: 'Follow-up', icon: MessageSquareWarning },
-  { key: 'finance', labelZh: '财务统计', labelEn: 'Finance', helperZh: '收入趋势', helperEn: 'Revenue trend', icon: CircleDollarSign },
+  { key: 'dashboard', labelZh: '首页统计', labelEn: 'Dashboard', helperZh: '今日经营', helperEn: 'Today' , icon: LayoutDashboard, roles: ['前台'] },
+  { key: 'rooms', labelZh: '房间管理', labelEn: 'Rooms', helperZh: '房态房价', helperEn: 'Room status', icon: BedDouble, roles: ['前台'] },
+  { key: 'customers', labelZh: '住客管理', labelEn: 'Guests', helperZh: '实名资料', helperEn: 'Identity records', icon: UserRound, roles: ['前台'] },
+  { key: 'checkin', labelZh: '入住办理', labelEn: 'Check-in', helperZh: '登记入住', helperEn: 'Register stay', icon: ClipboardCheck, roles: ['前台'] },
+  { key: 'orders', labelZh: '订单查询', labelEn: 'Orders', helperZh: '入住记录', helperEn: 'Stay records', icon: ClipboardList, roles: ['前台'] },
+  { key: 'checkout', labelZh: '消费退房', labelEn: 'Checkout', helperZh: '消费结算', helperEn: 'Billing', icon: CreditCard, roles: ['前台'] },
+  { key: 'complaints', labelZh: '投诉处理', labelEn: 'Complaints', helperZh: '登记跟进', helperEn: 'Follow-up', icon: MessageSquareWarning, roles: ['前台'] },
+  { key: 'finance', labelZh: '财务统计', labelEn: 'Finance', helperZh: '前台管理', helperEn: 'Front desk', icon: CircleDollarSign, roles: ['前台'] },
+  { key: 'repairs', labelZh: '报修任务', labelEn: 'Repairs', helperZh: '维修处理', helperEn: 'Maintenance', icon: Wrench, roles: ['维修'] },
+  { key: 'cleaning', labelZh: '清洁任务', labelEn: 'Cleaning', helperZh: '保洁处理', helperEn: 'Housekeeping', icon: Sparkles, roles: ['保洁'] },
+  { key: 'users', labelZh: '员工账号', labelEn: 'Users', helperZh: '新建用户', helperEn: 'Create users', icon: UserPlus },
 ]
 
 function readStoredUser(): LoginUser | null {
   try {
-    return JSON.parse(localStorage.getItem(USER_KEY) || 'null') as LoginUser | null
+    return normalizeUser(JSON.parse(localStorage.getItem(USER_KEY) || 'null') as LoginUser | null)
   } catch {
     return null
   }
+}
+
+function normalizeRole(role?: string) {
+  if (role === '店长' || role === 'manager') return 'admin'
+  if (role === 'front_desk' || role === 'finance' || role === '财务') return '前台'
+  if (role === 'cleaner') return '保洁'
+  if (role === 'maintenance') return '维修'
+  return role
+}
+
+function normalizeUser(user: LoginUser | null) {
+  return user ? { ...user, role: normalizeRole(user.role) || user.role } : null
 }
 
 function formatBeijingTime(date: Date) {
@@ -109,9 +135,10 @@ function LoginPage({ language, onLogin }: LoginPageProps) {
 
     try {
       const result = await login(username.trim(), password)
+      const nextUser = normalizeUser(result.user) || result.user
       localStorage.setItem(TOKEN_KEY, result.token)
-      localStorage.setItem(USER_KEY, JSON.stringify(result.user))
-      onLogin(result.token, result.user)
+      localStorage.setItem(USER_KEY, JSON.stringify(nextUser))
+      onLogin(result.token, nextUser)
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : chooseText(language, '登录失败，请检查后端是否启动', 'Login failed. Please check whether the backend is running.'))
     } finally {
@@ -162,7 +189,7 @@ function LoginPage({ language, onLogin }: LoginPageProps) {
         {showPasswordHelp ? (
           <div className="password-help">
             <strong>{chooseText(language, '密码重置说明', 'Password reset')}</strong>
-            <p>{chooseText(language, '请联系店长或系统管理员重置员工账号密码。', 'Please contact the manager or system administrator to reset the staff password.')}</p>
+            <p>{chooseText(language, '请联系 admin 或系统管理员重置员工账号密码。', 'Please contact admin or the system administrator to reset the staff password.')}</p>
           </div>
         ) : null}
         {error ? <MessageBar text={error} tone="error" /> : null}
@@ -188,7 +215,14 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
   const [roomTypeSearch, setRoomTypeSearch] = useState('')
   const [beijingTime, setBeijingTime] = useState(() => formatBeijingTime(new Date()))
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem(THEME_KEY) === 'dark')
-  const activeNav = navItems.find((item) => item.key === activePage) || navItems[0]
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const displayRole = normalizeRole(user?.role) || user?.role
+  const isAdmin = displayRole === 'admin'
+  const visibleNavItems = useMemo(
+    () => isAdmin ? navItems : navItems.filter((item) => item.roles?.includes(displayRole || '')),
+    [displayRole, isAdmin],
+  )
+  const activeNav = visibleNavItems.find((item) => item.key === activePage) || visibleNavItems[0] || navItems[0]
   const activeNavLabel = chooseText(language, activeNav.labelZh, activeNav.labelEn)
   const activeNavHelper = chooseText(language, activeNav.helperZh, activeNav.helperEn)
 
@@ -196,6 +230,12 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
     localStorage.setItem(THEME_KEY, darkMode ? 'dark' : 'light')
   }, [darkMode])
+
+  useEffect(() => {
+    if (visibleNavItems.length && !visibleNavItems.some((item) => item.key === activePage)) {
+      setActivePage(visibleNavItems[0].key)
+    }
+  }, [activePage, displayRole, visibleNavItems])
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -208,7 +248,13 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
   function logout() {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
+    setAccountMenuOpen(false)
     onLogout()
+  }
+
+  function openUserAdmin() {
+    setActivePage('users')
+    setAccountMenuOpen(false)
   }
 
   function searchRoomType(event: FormEvent<HTMLFormElement>) {
@@ -260,7 +306,7 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
         </label>
 
         <nav className="nav-list" aria-label={chooseText(language, '后台功能导航', 'Admin navigation')}>
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon
             return (
               <button
@@ -281,7 +327,7 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
       </aside>
 
       <section className="workbench">
-        <header className="page-header">
+        <header className={activePage === 'rooms' ? 'page-header' : 'page-header page-header-compact'}>
           <div>
             <p className="section-kicker">{activeNavHelper}</p>
             <h1>{activeNavLabel}</h1>
@@ -290,24 +336,47 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
             <span>{chooseText(language, '北京时间', 'Beijing time')}</span>
             <strong>{beijingTime}</strong>
           </div>
-          <form className="room-type-search" onSubmit={searchRoomType}>
-            <Search size={16} />
-            <input
-              aria-label={chooseText(language, '搜索房型', 'Search room type')}
-              placeholder={chooseText(language, '搜索房型', 'Search room type')}
-              value={roomTypeSearch}
-              onChange={(event) => setRoomTypeSearch(event.target.value)}
-            />
-            <button type="submit">{chooseText(language, '搜索', 'Search')}</button>
-          </form>
+          {activePage === 'rooms' ? (
+            <form className="room-type-search" onSubmit={searchRoomType}>
+              <Search size={16} />
+              <input
+                aria-label={chooseText(language, '搜索房型', 'Search room type')}
+                placeholder={chooseText(language, '搜索房型', 'Search room type')}
+                value={roomTypeSearch}
+                onChange={(event) => setRoomTypeSearch(event.target.value)}
+              />
+              <button type="submit">{chooseText(language, '搜索', 'Search')}</button>
+            </form>
+          ) : null}
           <div className="header-tools">
-            <div className="user-box">
-              <span>{user?.name || chooseText(language, '当前员工', 'Current staff')}</span>
-              <small>{user?.role || chooseText(language, '系统用户', 'System user')}</small>
-              <button type="button" onClick={logout}>
-                <LogOut size={16} />
-                {chooseText(language, '退出', 'Logout')}
+            <div className="account-menu">
+              <button
+                className="avatar-button"
+                type="button"
+                aria-expanded={accountMenuOpen}
+                onClick={() => setAccountMenuOpen((open) => !open)}
+              >
+                <span className="avatar-circle">{(user?.name || user?.username || 'U').slice(0, 1).toUpperCase()}</span>
+                <span className="avatar-copy">
+                  <strong>{user?.name || chooseText(language, '当前员工', 'Current staff')}</strong>
+                  <small>{displayRole || chooseText(language, '系统用户', 'System user')}</small>
+                </span>
+                <ChevronDown size={15} />
               </button>
+              {accountMenuOpen ? (
+                <div className="account-dropdown">
+                  {isAdmin ? (
+                    <button type="button" onClick={openUserAdmin}>
+                      <UserPlus size={16} />
+                      {chooseText(language, '新建用户', 'Create user')}
+                    </button>
+                  ) : null}
+                  <button type="button" onClick={logout}>
+                    <LogOut size={16} />
+                    {chooseText(language, '退出登录', 'Logout')}
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </header>
@@ -320,6 +389,9 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
         {activePage === 'checkout' ? <CheckoutPage token={token} /> : null}
         {activePage === 'complaints' ? <ComplaintsPage token={token} /> : null}
         {activePage === 'finance' ? <FinancePage token={token} /> : null}
+        {activePage === 'repairs' ? <RepairsPage token={token} /> : null}
+        {activePage === 'cleaning' ? <CleaningPage token={token} /> : null}
+        {activePage === 'users' && isAdmin ? <UsersPage token={token} /> : null}
       </section>
     </main>
   )
@@ -340,7 +412,7 @@ function App() {
 
   function handleLogin(nextToken: string, nextUser: LoginUser) {
     setToken(nextToken)
-    setUser(nextUser)
+    setUser(normalizeUser(nextUser))
   }
 
   function handleLogout() {

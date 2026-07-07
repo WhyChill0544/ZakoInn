@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 interface StatCardProps {
   label: string
   value: ReactNode
-  helper: string
+  helper?: string
   icon: LucideIcon
 }
 
@@ -17,7 +17,7 @@ export function StatCard({ label, value, helper, icon: Icon }: StatCardProps) {
       </div>
       <span>{label}</span>
       <strong>{value}</strong>
-      <small>{helper}</small>
+      {helper ? <small>{helper}</small> : null}
     </article>
   )
 }

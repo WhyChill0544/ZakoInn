@@ -622,6 +622,76 @@ BEGIN
   CALL proc_repair_find_by_id(p_repair_id);
 END$$
 
+DROP PROCEDURE IF EXISTS proc_repair_update_remark$$
+CREATE PROCEDURE proc_repair_update_remark(IN p_repair_id INT, IN p_remark VARCHAR(255))
+BEGIN
+  UPDATE repair
+  SET repair_content = p_remark
+  WHERE repair_id = p_repair_id;
+
+  CALL proc_repair_find_by_id(p_repair_id);
+END$$
+
+DROP PROCEDURE IF EXISTS proc_clean_list$$
+CREATE PROCEDURE proc_clean_list(
+  IN p_keyword VARCHAR(100),
+  IN p_room_no VARCHAR(20),
+  IN p_status VARCHAR(30)
+)
+BEGIN
+  SELECT cr.clean_id, cr.room_no, cr.emp_id, e.emp_name,
+         cr.clean_time, cr.clean_status, cr.remark, r.room_status
+  FROM clean_record cr
+  LEFT JOIN employee e ON cr.emp_id = e.emp_id
+  LEFT JOIN room r ON cr.room_no = r.room_no
+  WHERE (p_keyword IS NULL
+         OR cr.room_no LIKE CONCAT('%', p_keyword, '%')
+         OR cr.remark LIKE CONCAT('%', p_keyword, '%')
+         OR e.emp_name LIKE CONCAT('%', p_keyword, '%'))
+    AND (p_room_no IS NULL OR cr.room_no = p_room_no)
+    AND (p_status IS NULL OR cr.clean_status = p_status)
+  ORDER BY cr.clean_status = '待二次清理' DESC, cr.clean_time DESC, cr.clean_id DESC;
+END$$
+
+DROP PROCEDURE IF EXISTS proc_clean_find_by_id$$
+CREATE PROCEDURE proc_clean_find_by_id(IN p_clean_id INT)
+BEGIN
+  SELECT cr.clean_id, cr.room_no, cr.emp_id, e.emp_name,
+         cr.clean_time, cr.clean_status, cr.remark, r.room_status
+  FROM clean_record cr
+  LEFT JOIN employee e ON cr.emp_id = e.emp_id
+  LEFT JOIN room r ON cr.room_no = r.room_no
+  WHERE cr.clean_id = p_clean_id
+  LIMIT 1;
+END$$
+
+DROP PROCEDURE IF EXISTS proc_clean_resolve$$
+CREATE PROCEDURE proc_clean_resolve(
+  IN p_clean_id INT,
+  IN p_emp_id INT,
+  IN p_remark VARCHAR(255)
+)
+BEGIN
+  UPDATE clean_record
+  SET clean_status = '已打扫',
+      emp_id = IFNULL(p_emp_id, emp_id),
+      clean_time = CURRENT_TIMESTAMP,
+      remark = IF(p_remark IS NULL OR p_remark = '', remark, p_remark)
+  WHERE clean_id = p_clean_id;
+
+  CALL proc_clean_find_by_id(p_clean_id);
+END$$
+
+DROP PROCEDURE IF EXISTS proc_clean_update_remark$$
+CREATE PROCEDURE proc_clean_update_remark(IN p_clean_id INT, IN p_remark VARCHAR(255))
+BEGIN
+  UPDATE clean_record
+  SET remark = p_remark
+  WHERE clean_id = p_clean_id;
+
+  CALL proc_clean_find_by_id(p_clean_id);
+END$$
+
 DROP PROCEDURE IF EXISTS proc_dashboard_overview$$
 CREATE PROCEDURE proc_dashboard_overview(IN p_stat_date DATE)
 BEGIN

@@ -133,6 +133,37 @@ router.get('/:id', maintenanceReqController.detail);
 
 /**
  * @swagger
+ * /repairs/{id}/remark:
+ *   patch:
+ *     summary: 修改报修备注
+ *     tags: [故障报修管理]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: 报修单 ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               remark:
+ *                 type: string
+ *                 description: 新的报修备注
+ *     responses:
+ *       200:
+ *         description: 备注修改成功
+ */
+router.patch('/:id/remark', maintenanceReqController.updateRemark);
+
+/**
+ * @swagger
  * /repairs/{id}/handle:
  *   patch:
  *     summary: 受理或完工故障报修

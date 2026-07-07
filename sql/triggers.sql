@@ -18,7 +18,7 @@ BEGIN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '房间不存在';
     END IF;
 
-    IF NEW.order_status IN ('待入住', '已入住') AND current_status NOT IN ('空闲', '打扫中') THEN
+    IF NEW.order_status IN ('待入住', '已入住') AND current_status <> '空闲' THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '当前房间不能开单';
     END IF;
   END IF;
@@ -49,8 +49,13 @@ BEGIN
 
   IF NEW.room_no IS NOT NULL AND OLD.order_status <> '已退房' AND NEW.order_status = '已退房' THEN
     UPDATE room
-    SET room_status = '打扫中'
+    SET room_status = '待打扫'
     WHERE room_no = NEW.room_no;
+
+    INSERT INTO clean_record
+      (room_no, emp_id, clean_status, remark)
+    VALUES
+      (NEW.room_no, NULL, '待二次清理', CONCAT('订单 ', NEW.order_id, ' 退房后待打扫'));
   END IF;
 
   IF NEW.room_no IS NOT NULL AND OLD.order_status <> '取消' AND NEW.order_status = '取消' THEN
@@ -110,7 +115,21 @@ BEGIN
     SET room_status = '空闲',
         clean_emp_id = NEW.emp_id
     WHERE room_no = NEW.room_no
-      AND room_status = '打扫中';
+      AND room_status = '待打扫';
+  END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_clean_after_update$$
+CREATE TRIGGER trg_clean_after_update
+AFTER UPDATE ON clean_record
+FOR EACH ROW
+BEGIN
+  IF OLD.clean_status <> '已打扫' AND NEW.clean_status = '已打扫' THEN
+    UPDATE room
+    SET room_status = '空闲',
+        clean_emp_id = NEW.emp_id
+    WHERE room_no = NEW.room_no
+      AND room_status = '待打扫';
   END IF;
 END$$
 

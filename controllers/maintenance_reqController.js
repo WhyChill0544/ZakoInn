@@ -30,9 +30,14 @@ function handleRepair(req, res, next) {
   handle(next, res, maintenanceReqService.handleRepair(req.params.id, req.body, req.user));
 }
 
+function updateRemark(req, res, next) {
+  handle(next, res, maintenanceReqService.updateRepairRemark(req.params.id, req.body || {}));
+}
+
 module.exports = {
   list: list,
   detail: detail,
   create: create,
-  handleRepair: handleRepair
+  handleRepair: handleRepair,
+  updateRemark: updateRemark
 };

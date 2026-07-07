@@ -4,10 +4,10 @@ var AppError = require('./errors');
 
 var ROLE_MAP = {
   front_desk: '前台',
-  manager: '店长',
+  manager: 'admin',
+  admin: 'admin',
   cleaner: '保洁',
-  maintenance: '维修',
-  finance: '财务'
+  maintenance: '维修'
 };
 
 var STATUS_MAP = {
@@ -50,9 +50,13 @@ function assignIfPresent(target, targetField, source, fieldNames, transform) {
   target[targetField] = transform ? transform(value) : value;
 }
 
-function ensureManager(currentUser) {
-  if (!currentUser || currentUser.role !== '店长') {
-    throw new AppError(403, '只有店长可以管理员工账号');
+function isAdminRole(role) {
+  return role === 'admin' || role === '店长';
+}
+
+function ensureAdmin(currentUser) {
+  if (!currentUser || !isAdminRole(currentUser.role)) {
+    throw new AppError(403, '只有 admin 可以管理员工账号');
   }
 }
 
@@ -61,7 +65,7 @@ function ensureSelfOrManager(id, currentUser) {
     throw new AppError(401, '未登录');
   }
 
-  if (currentUser.role === '店长' || String(currentUser.id) === String(id)) {
+  if (isAdminRole(currentUser.role) || String(currentUser.id) === String(id)) {
     return;
   }
 
@@ -69,7 +73,7 @@ function ensureSelfOrManager(id, currentUser) {
 }
 
 async function listUsers(query, currentUser) {
-  ensureManager(currentUser);
+  ensureAdmin(currentUser);
   return userModel.list({
     keyword: firstValue(query.keyword, query.q),
     emp_post: firstValue(query.emp_post, query.role),
@@ -89,7 +93,7 @@ async function getUser(id, currentUser) {
 }
 
 async function createUser(body, currentUser) {
-  ensureManager(currentUser);
+  ensureAdmin(currentUser);
 
   var password = firstValue(body.password, body.emp_pwd);
   var userData = {
@@ -121,7 +125,7 @@ async function createUser(body, currentUser) {
 }
 
 async function updateUser(id, body, currentUser) {
-  ensureManager(currentUser);
+  ensureAdmin(currentUser);
   await getUser(id, currentUser);
 
   var userData = {};
@@ -147,7 +151,7 @@ async function updateUser(id, body, currentUser) {
 }
 
 async function removeUser(id, currentUser) {
-  ensureManager(currentUser);
+  ensureAdmin(currentUser);
 
   if (String(currentUser.id) === String(id)) {
     throw new AppError(400, '不能删除当前登录账号');

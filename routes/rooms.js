@@ -28,7 +28,7 @@ var roomController = require('../controllers/roomController');
  *         schema:
  *           type: string
  *           enum: [available, occupied, cleaning, maintenance, disabled]
- *         description: 房间状态，available 空闲，occupied 已入住，cleaning 打扫中，maintenance 维修中，disabled 停用
+ *         description: 房间状态，available 空闲，occupied 已入住，cleaning 待打扫，maintenance 维修中，disabled 停用
  *       - in: query
  *         name: floor
  *         schema:
@@ -73,7 +73,7 @@ router.get('/', roomController.list);
  *               status:
  *                 type: string
  *                 enum: [available, occupied, cleaning, maintenance, disabled]
- *                 description: 房间初始状态
+ *                 description: 房间初始状态，cleaning 表示待打扫
  *     responses:
  *       201:
  *         description: 新增成功
@@ -196,7 +196,7 @@ router.delete('/:id', roomController.remove);
  *               status:
  *                 type: string
  *                 enum: [available, occupied, cleaning, maintenance, disabled]
- *                 description: 新房态
+ *                 description: 新房态，cleaning 表示待打扫
  *               remark:
  *                 type: string
  *                 description: 状态变更备注

@@ -109,22 +109,20 @@ export function DashboardPage({ token, language, onNavigate }: DashboardPageProp
       </section>
 
       <div className="stat-grid">
-        <StatCard label={chooseText(language, '今日入住', 'Today check-ins')} value={overview?.todayCheckins || 0} helper={chooseText(language, '办理入住订单', 'Check-in orders')} icon={ClipboardList} />
-        <StatCard label={chooseText(language, '今日退房', 'Today checkouts')} value={overview?.todayCheckouts || 0} helper={chooseText(language, '完成结算订单', 'Settled orders')} icon={DoorOpen} />
+        <StatCard label={chooseText(language, '今日入住', 'Today check-ins')} value={overview?.todayCheckins || 0} icon={ClipboardList} />
+        <StatCard label={chooseText(language, '今日退房', 'Today checkouts')} value={overview?.todayCheckouts || 0} icon={DoorOpen} />
         <StatCard
           label={chooseText(language, '可用房间', 'Available rooms')}
           value={`${overview?.availableRooms || 0}/${overview?.totalRooms || 0}`}
-          helper={chooseText(language, '当前可安排入住', 'Ready for check-in')}
           icon={BedDouble}
         />
         <StatCard
           label={chooseText(language, '入住率', 'Occupancy')}
           value={`${Math.round(Number(overview?.occupancyRate || 0) * 100)}%`}
-          helper={chooseText(language, '按当前房态计算', 'Based on room status')}
           icon={TrendingUp}
         />
-        <StatCard label={chooseText(language, '待处理投诉', 'Pending complaints')} value={overview?.pendingComplaints || 0} helper={chooseText(language, '需要跟进', 'Needs follow-up')} icon={ShieldAlert} />
-        <StatCard label={chooseText(language, '今日收入', 'Today revenue')} value={formatMoney(overview?.todayRevenue)} helper={chooseText(language, '财务流水', 'Finance records')} icon={CircleDollarSign} />
+        <StatCard label={chooseText(language, '待处理投诉', 'Pending complaints')} value={overview?.pendingComplaints || 0} icon={ShieldAlert} />
+        <StatCard label={chooseText(language, '今日收入', 'Today revenue')} value={formatMoney(overview?.todayRevenue)} icon={CircleDollarSign} />
       </div>
 
       {loading ? <MessageBar text={chooseText(language, '正在读取后端数据...', 'Loading backend data...')} /> : null}
@@ -161,7 +159,7 @@ export function DashboardPage({ token, language, onNavigate }: DashboardPageProp
             </div>
           </div>
           <div className="hint-box">
-            {chooseText(language, '空闲房间可直接办理入住；打扫中房间需完成清洁后再安排住客。', 'Available rooms can be checked in directly; rooms being cleaned should be finished first.')}
+            {chooseText(language, '空闲房间可直接办理入住；待打扫房间需完成清洁后再安排住客。', 'Available rooms can be checked in directly; rooms waiting for cleaning should be finished first.')}
           </div>
         </Panel>
 
@@ -173,15 +171,6 @@ export function DashboardPage({ token, language, onNavigate }: DashboardPageProp
           </div>
         </Panel>
       </div>
-
-      <Panel title={chooseText(language, '前台快捷工作', 'Quick front desk workflow')} subtitle="Quick actions">
-        <div className="quick-grid">
-          <div><strong>{chooseText(language, '先查房态', 'Check rooms first')}</strong><span>{chooseText(language, '确认空房、清洁和维修状态', 'Confirm availability, cleaning, and maintenance')}</span></div>
-          <div><strong>{chooseText(language, '再办入住', 'Then check in')}</strong><span>{chooseText(language, '登记实名信息、押金和预计退房时间', 'Record identity, deposit, and expected checkout time')}</span></div>
-          <div><strong>{chooseText(language, '登记消费', 'Record charges')}</strong><span>{chooseText(language, '给在住订单添加客房商品消费', 'Add room goods charges to active orders')}</span></div>
-          <div><strong>{chooseText(language, '最后结算', 'Settle last')}</strong><span>{chooseText(language, '核对房费、押金、消费后退房', 'Check room fee, deposit, and charges before checkout')}</span></div>
-        </div>
-      </Panel>
 
       <Panel title={chooseText(language, '近期订单', 'Recent orders')} subtitle="Recent orders">
         <DataTable

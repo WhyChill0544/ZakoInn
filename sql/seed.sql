@@ -3,12 +3,11 @@ SET NAMES utf8mb4;
 INSERT IGNORE INTO employee
   (emp_name, emp_age, emp_sex, emp_post, emp_salary, emp_address, emp_phone, emp_account, emp_pwd, emp_status, entry_time)
 VALUES
-  ('系统管理员', 35, '男', '店长', 6500.00, '江西省南昌市红谷滩区', '13800000001', 'admin', '123456', '在职', '2024-01-01'),
+  ('系统管理员', 35, '男', 'admin', 6500.00, '江西省南昌市红谷滩区', '13800000001', 'admin', '123456', '在职', '2024-01-01'),
   ('前台员工A', 24, '女', '前台', 4200.00, '江西省南昌市东湖区', '13800000002', 'front001', '123456', '在职', '2025-03-01'),
   ('前台员工B', 27, '男', '前台', 4500.00, '江西省南昌市西湖区', '13800000005', 'front002', '123456', '在职', '2025-06-01'),
   ('保洁员工', 42, '女', '保洁', 3600.00, '江西省南昌市青山湖区', '13800000003', 'clean001', '123456', '在职', '2025-04-01'),
-  ('维修员工', 39, '男', '维修', 4300.00, '江西省南昌市青云谱区', '13800000004', 'repair001', '123456', '在职', '2025-05-01'),
-  ('财务员工', 31, '女', '财务', 5200.00, '江西省南昌市经开区', '13800000006', 'finance001', '123456', '在职', '2025-02-15');
+  ('维修员工', 39, '男', '维修', 4300.00, '江西省南昌市青云谱区', '13800000004', 'repair001', '123456', '在职', '2025-05-01');
 
 INSERT IGNORE INTO room_type_price
   (type_name, base_price, holiday_price, bed_num, max_people, type_desc)
@@ -28,7 +27,7 @@ VALUES
   ('202', '大床房', '空闲', 2, 28.00, 198.00, '空调、电视、独立卫浴、书桌', 'ZakoInn-202', '2024-01-01', NULL, (SELECT emp_id FROM employee WHERE emp_account = 'clean001')),
   ('203', '大床房', '空闲', 2, 28.00, 198.00, '空调、电视、独立卫浴、书桌', 'ZakoInn-203', '2024-01-01', NULL, (SELECT emp_id FROM employee WHERE emp_account = 'clean001')),
   ('204', '大床房', '空闲', 2, 28.00, 198.00, '空调、电视、独立卫浴、书桌', 'ZakoInn-204', '2024-01-01', NULL, (SELECT emp_id FROM employee WHERE emp_account = 'clean001')),
-  ('205', '大床房', '打扫中', 2, 28.00, 198.00, '空调、电视、独立卫浴、书桌', 'ZakoInn-205', '2024-01-01', NULL, (SELECT emp_id FROM employee WHERE emp_account = 'clean001')),
+  ('205', '大床房', '待打扫', 2, 28.00, 198.00, '空调、电视、独立卫浴、书桌', 'ZakoInn-205', '2024-01-01', NULL, (SELECT emp_id FROM employee WHERE emp_account = 'clean001')),
   ('301', '三人间', '空闲', 3, 35.00, 268.00, '空调、电视、独立卫浴、加床空间', 'ZakoInn-301', '2024-01-01', NULL, (SELECT emp_id FROM employee WHERE emp_account = 'clean001')),
   ('302', '三人间', '空闲', 3, 35.00, 268.00, '空调、电视、独立卫浴、加床空间', 'ZakoInn-302', '2024-01-01', NULL, (SELECT emp_id FROM employee WHERE emp_account = 'clean001')),
   ('401', '套房', '空闲', 4, 48.00, 328.00, '空调、电视、独立卫浴、客厅', 'ZakoInn-401', '2024-01-01', NULL, (SELECT emp_id FROM employee WHERE emp_account = 'clean001')),
@@ -77,16 +76,16 @@ VALUES
 INSERT INTO repair
   (room_no, cust_name, repair_content, repair_emp_id, repair_status, submit_time, start_time, finish_time)
 VALUES
-  ('102', '陈晨', '客人退房后发现空调制冷效果异常，需要尽快检查。', NULL, '待处理', '2026-07-02 12:10:00', NULL, NULL),
-  ('202', NULL, '卫生间洗手台下方持续渗水，已安排维修。', (SELECT emp_id FROM employee WHERE emp_account = 'repair001'), '维修中', '2026-07-05 09:30:00', '2026-07-05 10:00:00', NULL),
-  ('302', '刘芳', '床头柜抽屉滑轨松动，已完成加固。', (SELECT emp_id FROM employee WHERE emp_account = 'repair001'), '已修复', '2026-07-05 11:00:00', '2026-07-05 11:20:00', '2026-07-05 12:10:00');
+  ('102', '陈晨', '客人退房后发现空调制冷效果不好', NULL, '待处理', '2026-07-02 12:10:00', NULL, NULL),
+  ('202', NULL, '卫生间洗手台下方持续渗水', (SELECT emp_id FROM employee WHERE emp_account = 'repair001'), '维修中', '2026-07-05 09:30:00', '2026-07-05 10:00:00', NULL),
+  ('302', '刘芳', '床头柜抽屉滑轨松动', (SELECT emp_id FROM employee WHERE emp_account = 'repair001'), '已修复', '2026-07-05 11:00:00', '2026-07-05 11:20:00', '2026-07-05 12:10:00');
 
 INSERT INTO finance_out
   (out_amount, out_type, out_time, pay_emp_id, remark)
 VALUES
-  (860.00, '水电', '2026-07-01 09:00:00', (SELECT emp_id FROM employee WHERE emp_account = 'finance001'), '月初水电预缴'),
-  (320.00, '维修耗材', '2026-07-05 15:00:00', (SELECT emp_id FROM employee WHERE emp_account = 'finance001'), '采购水管配件和空调滤网'),
-  (480.00, '日用品采购', '2026-07-03 11:30:00', (SELECT emp_id FROM employee WHERE emp_account = 'finance001'), '补充牙刷、拖鞋、毛巾等客用品');
+  (860.00, '水电', '2026-07-01 09:00:00', (SELECT emp_id FROM employee WHERE emp_account = 'front001'), '月初水电预缴'),
+  (320.00, '维修耗材', '2026-07-05 15:00:00', (SELECT emp_id FROM employee WHERE emp_account = 'front001'), '采购水管配件和空调滤网'),
+  (480.00, '日用品采购', '2026-07-03 11:30:00', (SELECT emp_id FROM employee WHERE emp_account = 'front002'), '补充牙刷、拖鞋、毛巾等客用品');
 
 INSERT IGNORE INTO shop_goods
   (goods_name, goods_price, goods_stock, goods_supplier, goods_unit)
@@ -115,12 +114,12 @@ INSERT INTO clean_record
   (room_no, emp_id, clean_time, clean_status, remark)
 VALUES
   ('205', (SELECT emp_id FROM employee WHERE emp_account = 'clean001'), '2026-07-06 10:00:00', '待二次清理', '客房布草待补齐'),
-  ('302', (SELECT emp_id FROM employee WHERE emp_account = 'clean001'), '2026-07-05 13:00:00', '已打扫', '退房后常规清洁完成'),
-  ('103', (SELECT emp_id FROM employee WHERE emp_account = 'clean001'), '2026-07-06 09:20:00', '已打扫', '日常空房巡检');
+  ('302', (SELECT emp_id FROM employee WHERE emp_account = 'clean001'), '2026-07-05 13:00:00', '待二次清理', '1'),
+  ('103', (SELECT emp_id FROM employee WHERE emp_account = 'clean001'), '2026-07-06 09:20:00', '已打扫', '完成');
 
 INSERT INTO complaint
   (cust_id, cust_name, comp_desc, emp_id, res_desc, submit_time, handle_time)
 VALUES
   ((SELECT cust_id FROM customer WHERE cust_phone = '13900000002'), '李四', '入住时等待时间较长，希望优化前台办理速度。', NULL, NULL, '2026-07-06 15:00:00', NULL),
   ((SELECT cust_id FROM customer WHERE cust_phone = '13900000003'), '王五', '房间欢迎水果未及时送达。', (SELECT emp_id FROM employee WHERE emp_account = 'front002'), '已联系客房服务补送。', '2026-07-06 18:00:00', NULL),
-  ((SELECT cust_id FROM customer WHERE cust_phone = '13900000005'), '陈晨', '退房发票开具等待较久。', (SELECT emp_id FROM employee WHERE emp_account = 'finance001'), '已补开发票并电话致歉。', '2026-07-02 13:00:00', '2026-07-02 14:00:00');
+  ((SELECT cust_id FROM customer WHERE cust_phone = '13900000005'), '陈晨', '退房发票开具等待较久。', (SELECT emp_id FROM employee WHERE emp_account = 'front001'), '已补开发票并电话致歉。', '2026-07-02 13:00:00', '2026-07-02 14:00:00');

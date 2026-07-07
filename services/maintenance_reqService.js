@@ -75,9 +75,15 @@ async function handleRepair(id, body, user) {
   return maintenanceReqModel.handle(id, handleData);
 }
 
+async function updateRepairRemark(id, body) {
+  await getRepair(id);
+  return maintenanceReqModel.updateRemark(id, firstValue(body.remark, body.faultDesc, body.content, ''));
+}
+
 module.exports = {
   listRepairs: listRepairs,
   getRepair: getRepair,
   createRepair: createRepair,
-  handleRepair: handleRepair
+  handleRepair: handleRepair,
+  updateRepairRemark: updateRepairRemark
 };

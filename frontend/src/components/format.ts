@@ -41,8 +41,8 @@ const statusTextMap: Record<string, string> = {
   空闲: '空闲',
   occupied: '已入住',
   已入住: '已入住',
-  cleaning: '打扫中',
-  打扫中: '打扫中',
+  cleaning: '待打扫',
+  待打扫: '待打扫',
   maintenance: '维修中',
   维修中: '维修中',
   disabled: '停用',
@@ -60,6 +60,9 @@ const statusTextMap: Record<string, string> = {
   resolved: '已解决',
   已解决: '已解决',
   已处理: '已解决',
+  已修复: '已修复',
+  待二次清理: '待二次清理',
+  已打扫: '已打扫',
   closed: '已关闭',
   已关闭: '已关闭',
 }
@@ -67,7 +70,7 @@ const statusTextMap: Record<string, string> = {
 const statusClassMap: Record<string, string> = {
   空闲: 'available',
   已入住: 'occupied',
-  打扫中: 'cleaning',
+  待打扫: 'cleaning',
   维修中: 'maintenance',
   停用: 'disabled',
   待入住: 'pending',
@@ -77,6 +80,9 @@ const statusClassMap: Record<string, string> = {
   处理中: 'processing',
   已解决: 'resolved',
   已处理: 'resolved',
+  已修复: 'resolved',
+  待二次清理: 'pending',
+  已打扫: 'resolved',
   已关闭: 'closed',
 }
 
@@ -86,7 +92,7 @@ const roomStatusCodeMap: Record<string, string> = {
   occupied: 'occupied',
   已入住: 'occupied',
   cleaning: 'cleaning',
-  打扫中: 'cleaning',
+  待打扫: 'cleaning',
   maintenance: 'maintenance',
   维修中: 'maintenance',
   维修: 'maintenance',
@@ -113,7 +119,7 @@ export const roomStatusOptions = [
   { value: '', label: '全部状态' },
   { value: 'available', label: '空闲' },
   { value: 'occupied', label: '已入住' },
-  { value: 'cleaning', label: '打扫中' },
+  { value: 'cleaning', label: '待打扫' },
   { value: 'maintenance', label: '维修中' },
   { value: 'disabled', label: '停用' },
 ]

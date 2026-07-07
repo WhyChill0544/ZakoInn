@@ -13,6 +13,37 @@ export interface LoginResponse {
   user: LoginUser
 }
 
+export interface StaffUser {
+  emp_id: number | string
+  emp_name?: string
+  emp_age?: number | string | null
+  emp_sex?: string | null
+  emp_post?: string
+  emp_salary?: number | string | null
+  emp_address?: string | null
+  emp_phone?: string | null
+  emp_account?: string
+  emp_status?: string
+  entry_time?: string | null
+  leave_time?: string | null
+}
+
+export interface UserFormData {
+  name: string
+  username: string
+  password: string
+  role: string
+  phone?: string
+  age?: string
+  sex?: string
+  salary?: string
+  address?: string
+}
+
+export interface UserUpdateData {
+  status?: string
+}
+
 export interface DashboardOverview {
   todayCheckins?: number
   todayCheckouts?: number
@@ -27,6 +58,31 @@ export interface RoomStatus {
   room_status?: string
   status?: string
   count?: number | string
+}
+
+export interface RepairRecord {
+  repair_id: number | string
+  room_no?: string
+  cust_name?: string | null
+  fault_title?: string | null
+  fault_desc?: string | null
+  repair_emp_id?: number | string | null
+  status_code?: string | null
+  status_name?: string | null
+  submit_time?: string | null
+  accept_time?: string | null
+  finish_time?: string | null
+}
+
+export interface CleanRecord {
+  clean_id: number | string
+  room_no?: string
+  emp_id?: number | string | null
+  emp_name?: string | null
+  clean_time?: string | null
+  clean_status?: string | null
+  remark?: string | null
+  room_status?: string | null
 }
 
 export interface RevenueRecord {
@@ -247,6 +303,58 @@ export function login(username: string, password: string): Promise<LoginResponse
   return request<LoginResponse>('/auth/login', {
     method: 'POST',
     body: { username, password },
+  })
+}
+
+export function getUsers(token: string, keyword?: string): Promise<StaffUser[]> {
+  return request<StaffUser[]>('/user', { token, query: { keyword } })
+}
+
+export function createUser(token: string, data: UserFormData): Promise<StaffUser> {
+  return request<StaffUser>('/user', { token, method: 'POST', body: data })
+}
+
+export function updateUser(token: string, id: string | number, data: UserUpdateData): Promise<StaffUser> {
+  return request<StaffUser>(`/user/${id}`, { token, method: 'PATCH', body: data })
+}
+
+export function getRepairs(token: string, query?: RequestOptions['query']): Promise<RepairRecord[]> {
+  return request<RepairRecord[]>('/repairs', { token, query })
+}
+
+export function handleRepair(token: string, id: string | number, status: string, resultDesc?: string): Promise<RepairRecord> {
+  return request<RepairRecord>(`/repairs/${id}/handle`, {
+    token,
+    method: 'PATCH',
+    body: { status, resultDesc },
+  })
+}
+
+export function updateRepairRemark(token: string, id: string | number, remark: string): Promise<RepairRecord> {
+  return request<RepairRecord>(`/repairs/${id}/remark`, {
+    token,
+    method: 'PATCH',
+    body: { remark },
+  })
+}
+
+export function getCleanRecords(token: string, query?: RequestOptions['query']): Promise<CleanRecord[]> {
+  return request<CleanRecord[]>('/cleaning', { token, query })
+}
+
+export function resolveCleanRecord(token: string, id: string | number, remark?: string): Promise<CleanRecord> {
+  return request<CleanRecord>(`/cleaning/${id}/resolve`, {
+    token,
+    method: 'PATCH',
+    body: { remark },
+  })
+}
+
+export function updateCleanRemark(token: string, id: string | number, remark: string): Promise<CleanRecord> {
+  return request<CleanRecord>(`/cleaning/${id}/remark`, {
+    token,
+    method: 'PATCH',
+    body: { remark },
   })
 }
 

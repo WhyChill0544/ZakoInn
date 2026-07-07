@@ -215,7 +215,8 @@
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   min-height: 38px;
   border: 1px solid var(--line-strong);
@@ -228,9 +229,15 @@ select {
 
 input:focus,
 select:focus,
+textarea:focus,
 button:focus-visible {
   outline: 3px solid rgba(185, 130, 69, 0.18);
   border-color: var(--copper);
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
 }
 
 button {
@@ -438,14 +445,84 @@ button:hover {
   box-shadow: none;
 }
 
+.page-header-compact {
+  grid-template-columns: minmax(150px, 0.8fr) minmax(190px, 0.9fr) minmax(220px, 0.9fr);
+}
+
 .page-header h1 {
   font-size: 27px;
 }
 
-.user-box {
+.account-menu {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+}
+
+.avatar-button {
+  justify-content: flex-start;
+  min-width: 190px;
+  max-width: 240px;
+  padding: 5px 8px 5px 5px;
+  border-color: #d7c7b2;
+  background: #fffaf2;
+}
+
+.avatar-circle {
+  width: 34px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--green);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.avatar-copy {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  text-align: left;
+}
+
+.avatar-copy strong,
+.avatar-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar-copy strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.avatar-copy small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  gap: 6px;
+  min-width: 178px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.account-dropdown button {
+  justify-content: flex-start;
+  width: 100%;
 }
 
 .time-box {
@@ -520,15 +597,6 @@ button:hover {
   border-color: #2f6f91;
   color: #ffffff;
   background: #2f6f91;
-}
-
-.user-box span {
-  color: var(--text);
-  font-weight: 900;
-}
-
-.user-box small {
-  color: var(--muted);
 }
 
 .page-stack {
@@ -989,6 +1057,12 @@ button:hover {
   background: #d8edf9;
 }
 
+.status-select {
+  min-width: 92px;
+  min-height: 32px;
+  padding: 5px 8px;
+}
+
 :root[data-theme='dark'] .admin-layout,
 :root[data-theme='dark'] .login-page {
   background: #201914;
@@ -1029,11 +1103,23 @@ button:hover {
 }
 
 :root[data-theme='dark'] .room-type-search,
+:root[data-theme='dark'] .avatar-button,
 :root[data-theme='dark'] input,
-:root[data-theme='dark'] select {
+:root[data-theme='dark'] select,
+:root[data-theme='dark'] textarea {
   border-color: #735640;
   color: var(--text);
   background: #241b16;
+}
+
+:root[data-theme='dark'] .account-dropdown {
+  border-color: #735640;
+  background: #2b211b;
+}
+
+:root[data-theme='dark'] .avatar-circle {
+  color: #201914;
+  background: #f1d5b8;
 }
 
 :root[data-theme='dark'] .room-type-search {
@@ -1508,6 +1594,10 @@ tbody tr:last-child td {
   margin-top: 16px;
 }
 
+.modal-actions-full {
+  grid-column: 1 / -1;
+}
+
 .icon-button {
   width: 34px;
   min-height: 34px;
@@ -1554,10 +1644,21 @@ tbody tr:last-child td {
 
   .hero-workbench,
   .panel-head,
-  .user-box,
+  .account-menu,
   .header-tools {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .avatar-button,
+  .account-dropdown {
+    width: 100%;
+    max-width: none;
+  }
+
+  .account-dropdown {
+    position: static;
+    margin-top: 8px;
   }
 
   .room-type-search {

@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS employee (
   emp_name VARCHAR(50) NOT NULL COMMENT '员工姓名',
   emp_age INT COMMENT '员工年龄',
   emp_sex ENUM('男', '女') COMMENT '员工性别',
-  emp_post ENUM('前台', '店长', '保洁', '维修', '财务') NOT NULL DEFAULT '前台' COMMENT '员工职位',
+  emp_post ENUM('前台', 'admin', '保洁', '维修') NOT NULL DEFAULT '前台' COMMENT '员工职位',
   emp_salary DECIMAL(10, 2) NOT NULL DEFAULT 0.00 COMMENT '员工薪资',
   emp_address VARCHAR(150) COMMENT '员工家庭住址',
   emp_phone VARCHAR(20) COMMENT '员工联系电话',
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS room_type_price (
 CREATE TABLE IF NOT EXISTS room (
   room_no VARCHAR(20) PRIMARY KEY COMMENT '房间号',
   room_type VARCHAR(50) NOT NULL COMMENT '房间房型',
-  room_status ENUM('空闲', '已入住', '维修中', '打扫中', '停用') NOT NULL DEFAULT '空闲' COMMENT '房间状态',
+  room_status ENUM('空闲', '已入住', '维修中', '待打扫', '停用') NOT NULL DEFAULT '空闲' COMMENT '房间状态',
   floor INT COMMENT '楼层',
   room_area DECIMAL(8, 2) COMMENT '房间面积',
   room_price DECIMAL(10, 2) NOT NULL COMMENT '单日房价',

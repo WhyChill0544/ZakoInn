@@ -151,7 +151,7 @@ export function RoomsPage({ token, searchKeyword = '' }: RoomsPageProps) {
         <span>房间总数 <strong>{roomSummary.total}</strong></span>
         <span>空闲 <strong>{roomSummary.available}</strong></span>
         <span>已入住 <strong>{roomSummary.occupied}</strong></span>
-        <span>打扫中 <strong>{roomSummary.cleaning}</strong></span>
+        <span>待打扫 <strong>{roomSummary.cleaning}</strong></span>
         <span>维修中 <strong>{roomSummary.maintenance}</strong></span>
       </div>
 

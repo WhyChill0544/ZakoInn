@@ -19,6 +19,10 @@ async function verifyPassword(inputPassword, storedPassword) {
   return inputPassword === storedPassword;
 }
 
+function normalizeRole(role) {
+  return role === '店长' ? 'admin' : role;
+}
+
 async function login(username, password) {
   if (!username || !password) {
     throw new AppError(400, '账号和密码不能为空');
@@ -39,7 +43,7 @@ async function login(username, password) {
     id: employee.emp_id,
     username: employee.emp_account,
     name: employee.emp_name,
-    role: employee.emp_post,
+    role: normalizeRole(employee.emp_post),
     phone: employee.emp_phone
   };
 
