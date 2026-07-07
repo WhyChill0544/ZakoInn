@@ -1,5 +1,5 @@
 var bcrypt = require('bcryptjs');
-var userModel = require('../models/userModel');
+var userModel = require('../models/UserModel');
 var auditService = require('./auditService');
 var AppError = require('./errors');
 
