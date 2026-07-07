@@ -7,7 +7,9 @@
   ],
   "scripts": {
     "start": "node ./bin/www",
-    "dev": "npm run dev --prefix frontend",
+    "dev": "node scripts/dev.js",
+    "dev:backend": "node ./bin/www",
+    "dev:frontend": "npm run dev --prefix frontend",
     "db-init": "node scripts/db-init.js",
     "db-init:seed": "node scripts/db-init.js --seed",
     "db:init": "node scripts/db-init.js",
