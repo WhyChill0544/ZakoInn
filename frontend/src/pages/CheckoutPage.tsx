@@ -4,7 +4,7 @@ import { checkoutOrder, createFee, deleteFee, getFees, getOrders, updateFee } fr
 import type { ConsumeRecord, FeeFormData, Order } from '../api'
 import { DataTable } from '../components/DataTable'
 import { InputField, SelectField } from '../components/FormField'
-import { consumeAmount, formatDateTime, formatMoney, orderAmount } from '../components/format'
+import { consumeAmount, formatDateTime, formatMoney, orderAmount, orderStatus } from '../components/format'
 import { MessageBar } from '../components/MessageBar'
 import { Modal } from '../components/Modal'
 import { Panel } from '../components/Panel'
@@ -166,7 +166,7 @@ export function CheckoutPage({ token }: { token: string }) {
             order.cust_name || '-',
             order.room_no || '-',
             formatMoney(order.deposit),
-            <StatusBadge key={`${order.order_id}-status`} status={order.status_code || order.order_status} />,
+            <StatusBadge key={`${order.order_id}-status`} status={orderStatus(order)} />,
             <button key={`${order.order_id}-checkout`} type="button" onClick={() => checkout(order.order_id)}>办理退房</button>,
           ])}
         />

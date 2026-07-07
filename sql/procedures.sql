@@ -146,26 +146,27 @@ BEGIN
   DECLARE v_order_id INT;
   DECLARE v_room_type VARCHAR(50);
   DECLARE v_room_price DECIMAL(10, 2);
+  DECLARE v_cust_name VARCHAR(50);
+  DECLARE v_cust_phone VARCHAR(20);
+  DECLARE v_cust_sex VARCHAR(10);
+  DECLARE v_cust_age INT;
 
-  SELECT cust_id INTO v_cust_id
+  SELECT cust_id, cust_name, cust_phone, cust_sex, cust_age
+    INTO v_cust_id, v_cust_name, v_cust_phone, v_cust_sex, v_cust_age
   FROM customer
   WHERE cust_idcard = p_cust_idcard
   LIMIT 1;
 
   IF v_cust_id IS NULL THEN
-    INSERT INTO customer
-      (cust_name, cust_age, cust_phone, cust_idcard, reserve_room_type, live_room_no, checkin_time, checkout_time, cust_sex)
-    SELECT p_cust_name, p_cust_age, p_cust_phone, p_cust_idcard, room_type, p_room_no, p_checkin_time, p_checkout_time, p_cust_sex
-    FROM room
-    WHERE room_no = p_room_no;
-    SET v_cust_id = LAST_INSERT_ID();
-  ELSE
-    UPDATE customer
-    SET live_room_no = p_room_no,
-        checkin_time = p_checkin_time,
-        checkout_time = p_checkout_time
-    WHERE cust_id = v_cust_id;
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = '该身份证号未完成住客实名认证，请先到住客管理登记';
   END IF;
+
+  UPDATE customer
+  SET live_room_no = p_room_no,
+      checkin_time = p_checkin_time,
+      checkout_time = p_checkout_time
+  WHERE cust_id = v_cust_id;
 
   SELECT room_type, room_price
     INTO v_room_type, v_room_price
@@ -177,7 +178,7 @@ BEGIN
     (cust_id, cust_name, cust_idcard, order_room_type, room_no, order_re_checkin,
      expected_checkout_time, order_price, order_status, deposit, emp_id, pay_type, order_act_checkin)
   VALUES
-    (v_cust_id, p_cust_name, p_cust_idcard, v_room_type, p_room_no, p_checkin_time,
+    (v_cust_id, v_cust_name, p_cust_idcard, v_room_type, p_room_no, p_checkin_time,
      p_checkout_time, v_room_price, '已入住', IFNULL(p_deposit, 0), p_emp_id, '现金支付', p_checkin_time);
 
   SET v_order_id = LAST_INSERT_ID();
@@ -414,6 +415,74 @@ BEGIN
   INNER JOIN shop_goods g ON g.goods_id = rc.goods_id
   WHERE rc.order_id = p_order_id
   ORDER BY rc.consume_id;
+END$$
+
+-- 修改订单基础信息。has 参数用于区分“不修改该字段”和“主动传空值”。
+DROP PROCEDURE IF EXISTS proc_order_update$$
+CREATE PROCEDURE proc_order_update(
+  IN p_order_id INT,
+  IN p_has_room_no TINYINT, IN p_room_no VARCHAR(20),
+  IN p_has_expected_checkout_time TINYINT, IN p_expected_checkout_time DATETIME,
+  IN p_has_order_price TINYINT, IN p_order_price DECIMAL(10, 2),
+  IN p_has_deposit TINYINT, IN p_deposit DECIMAL(10, 2),
+  IN p_has_order_status TINYINT, IN p_order_status VARCHAR(30)
+)
+BEGIN
+  DECLARE v_old_room_no VARCHAR(20);
+  DECLARE v_new_room_no VARCHAR(20);
+  DECLARE v_status VARCHAR(30);
+
+  SELECT room_no, order_status
+    INTO v_old_room_no, v_status
+  FROM hotel_order
+  WHERE order_id = p_order_id
+  LIMIT 1;
+
+  SET v_new_room_no = IF(p_has_room_no = 1, p_room_no, v_old_room_no);
+
+  UPDATE hotel_order
+  SET room_no = IF(p_has_room_no = 1, p_room_no, room_no),
+      expected_checkout_time = IF(p_has_expected_checkout_time = 1, p_expected_checkout_time, expected_checkout_time),
+      order_price = IF(p_has_order_price = 1, IFNULL(p_order_price, 0), order_price),
+      deposit = IF(p_has_deposit = 1, IFNULL(p_deposit, 0), deposit),
+      order_status = IF(p_has_order_status = 1, p_order_status, order_status)
+  WHERE order_id = p_order_id;
+
+  IF p_has_room_no = 1 AND v_old_room_no IS NOT NULL AND (p_room_no IS NULL OR v_old_room_no <> p_room_no) THEN
+    UPDATE room SET room_status = '空闲' WHERE room_no = v_old_room_no;
+  END IF;
+
+  IF p_has_room_no = 1 AND v_new_room_no IS NOT NULL AND (p_has_order_status = 0 OR p_order_status = '已入住' OR v_status = '已入住') THEN
+    UPDATE room SET room_status = '已入住' WHERE room_no = v_new_room_no;
+  END IF;
+
+  IF p_has_order_status = 1 AND p_order_status = '取消' AND v_new_room_no IS NOT NULL THEN
+    UPDATE room SET room_status = '空闲' WHERE room_no = v_new_room_no;
+  END IF;
+
+  CALL proc_order_detail(p_order_id);
+END$$
+
+-- 取消错误订单，并把关联房间恢复为空闲。
+DROP PROCEDURE IF EXISTS proc_order_cancel$$
+CREATE PROCEDURE proc_order_cancel(IN p_order_id INT)
+BEGIN
+  DECLARE v_room_no VARCHAR(20);
+
+  SELECT room_no INTO v_room_no
+  FROM hotel_order
+  WHERE order_id = p_order_id
+  LIMIT 1;
+
+  UPDATE hotel_order
+  SET order_status = '取消'
+  WHERE order_id = p_order_id;
+
+  IF v_room_no IS NOT NULL THEN
+    UPDATE room SET room_status = '空闲' WHERE room_no = v_room_no;
+  END IF;
+
+  CALL proc_order_detail(p_order_id);
 END$$
 
 DROP PROCEDURE IF EXISTS proc_add_room_consume$$

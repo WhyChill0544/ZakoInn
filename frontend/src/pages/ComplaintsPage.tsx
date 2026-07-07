@@ -9,6 +9,17 @@ import { MessageBar } from '../components/MessageBar'
 import { Panel } from '../components/Panel'
 import { StatusBadge } from '../components/StatusBadge'
 
+function complaintStatus(complaint: Complaint) {
+  const rawStatus = complaint.status_code || complaint.complaint_status || complaint.status || complaint.status_name || ''
+
+  if (complaint.res_desc?.trim()) {
+    return ['已解决', '已处理', 'resolved', 'closed', '已关闭'].includes(rawStatus) ? rawStatus : '已解决'
+  }
+
+  if (rawStatus === '已处理') return '已解决'
+  return rawStatus || '待处理'
+}
+
 // 投诉处理：登记投诉并记录处理结果。
 export function ComplaintsPage({ token }: { token: string }) {
   const [complaints, setComplaints] = useState<Complaint[]>([])
@@ -59,7 +70,7 @@ export function ComplaintsPage({ token }: { token: string }) {
   const filteredComplaints = useMemo(
     () =>
       complaints.filter((item) => {
-        const currentStatus = item.status_code || item.complaint_status || ''
+        const currentStatus = complaintStatus(item)
         return !statusFilter || currentStatus === statusFilter
       }),
     [complaints, statusFilter],
@@ -68,8 +79,8 @@ export function ComplaintsPage({ token }: { token: string }) {
   const complaintSummary = useMemo(
     () => ({
       total: complaints.length,
-      pending: complaints.filter((item) => (item.status_code || item.complaint_status) === 'pending').length,
-      resolved: complaints.filter((item) => ['resolved', 'closed'].includes(item.status_code || item.complaint_status || '')).length,
+      pending: complaints.filter((item) => complaintStatus(item) === '待处理').length,
+      resolved: complaints.filter((item) => ['已解决', '已处理', 'resolved', 'closed', '已关闭'].includes(complaintStatus(item))).length,
     }),
     [complaints],
   )
@@ -97,10 +108,10 @@ export function ComplaintsPage({ token }: { token: string }) {
         <div className="inline-filters">
           <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
             <option value="">全部投诉</option>
-            <option value="pending">待处理</option>
-            <option value="processing">处理中</option>
-            <option value="resolved">已解决</option>
-            <option value="closed">已关闭</option>
+            <option value="待处理">待处理</option>
+            <option value="处理中">处理中</option>
+            <option value="已解决">已解决</option>
+            <option value="已关闭">已关闭</option>
           </select>
           <input value={handleText} onChange={(event) => setHandleText(event.target.value)} />
         </div>
@@ -111,7 +122,7 @@ export function ComplaintsPage({ token }: { token: string }) {
             item.comp_id,
             item.cust_name || item.cust_id || '-',
             item.comp_desc || '-',
-            <StatusBadge key={`${item.comp_id}-status`} status={item.status_code || item.complaint_status} />,
+            <StatusBadge key={`${item.comp_id}-status`} status={complaintStatus(item)} />,
             formatDateTime(item.submit_time),
             item.res_desc || '-',
             item.res_desc ? (

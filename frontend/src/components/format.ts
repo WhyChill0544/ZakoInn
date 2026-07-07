@@ -10,7 +10,12 @@ export function formatMoney(value: number | string | null | undefined) {
 
 export function formatDateTime(value: string | null | undefined) {
   if (!value) return '-'
-  return String(value).replace('T', ' ').slice(0, 16)
+  return String(value).replace(/\//g, '-').replace('T', ' ').slice(0, 16)
+}
+
+export function formatDate(value: string | null | undefined) {
+  if (!value) return '-'
+  return String(value).replace(/\//g, '-').replace('T', ' ').slice(0, 10)
 }
 
 export function roomPrice(room: Room) {
@@ -21,6 +26,10 @@ export function orderAmount(order: Order) {
   return order.order_price ?? order.room_rate ?? 0
 }
 
+export function orderStatus(order: Order) {
+  return order.status_code || order.order_status || order.status_name || order.status || null
+}
+
 export function consumeAmount(record: ConsumeRecord) {
   if (record.consume_money !== undefined) return record.consume_money
   if (record.amount !== undefined) return record.amount
@@ -29,17 +38,46 @@ export function consumeAmount(record: ConsumeRecord) {
 
 const statusTextMap: Record<string, string> = {
   available: '空闲',
+  空闲: '空闲',
   occupied: '已入住',
+  已入住: '已入住',
   cleaning: '打扫中',
+  打扫中: '打扫中',
   maintenance: '维修中',
+  维修中: '维修中',
   disabled: '停用',
+  停用: '停用',
   pending: '待入住',
+  待处理: '待处理',
+  待入住: '待入住',
   living: '已入住',
   checked_out: '已退房',
+  已退房: '已退房',
   cancelled: '取消',
+  取消: '取消',
   processing: '处理中',
+  处理中: '处理中',
   resolved: '已解决',
+  已解决: '已解决',
+  已处理: '已解决',
   closed: '已关闭',
+  已关闭: '已关闭',
+}
+
+const statusClassMap: Record<string, string> = {
+  空闲: 'available',
+  已入住: 'occupied',
+  打扫中: 'cleaning',
+  维修中: 'maintenance',
+  停用: 'disabled',
+  待入住: 'pending',
+  待处理: 'pending',
+  已退房: 'checked_out',
+  取消: 'closed',
+  处理中: 'processing',
+  已解决: 'resolved',
+  已处理: 'resolved',
+  已关闭: 'closed',
 }
 
 const roomStatusCodeMap: Record<string, string> = {
@@ -59,6 +97,11 @@ const roomStatusCodeMap: Record<string, string> = {
 export function displayStatus(status: string | null | undefined) {
   if (!status) return '未记录'
   return statusTextMap[status] || status
+}
+
+export function statusClassName(status: string | null | undefined) {
+  if (!status) return 'default'
+  return statusClassMap[status] || status
 }
 
 export function normalizeRoomStatus(status: string | null | undefined) {
