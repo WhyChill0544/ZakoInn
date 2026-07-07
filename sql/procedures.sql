@@ -665,6 +665,25 @@ BEGIN
   LIMIT 1;
 END$$
 
+DROP PROCEDURE IF EXISTS proc_clean_create$$
+CREATE PROCEDURE proc_clean_create(
+  IN p_room_no VARCHAR(20),
+  IN p_emp_id INT,
+  IN p_clean_status VARCHAR(30),
+  IN p_remark VARCHAR(255)
+)
+BEGIN
+  DECLARE v_clean_id INT;
+
+  INSERT INTO clean_record
+    (room_no, emp_id, clean_status, remark)
+  VALUES
+    (p_room_no, p_emp_id, IFNULL(p_clean_status, '待二次清理'), p_remark);
+
+  SET v_clean_id = LAST_INSERT_ID();
+  CALL proc_clean_find_by_id(v_clean_id);
+END$$
+
 DROP PROCEDURE IF EXISTS proc_clean_resolve$$
 CREATE PROCEDURE proc_clean_resolve(
   IN p_clean_id INT,

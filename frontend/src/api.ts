@@ -41,6 +41,8 @@ export interface UserFormData {
 }
 
 export interface UserUpdateData {
+  name?: string
+  password?: string
   status?: string
 }
 
@@ -74,6 +76,15 @@ export interface RepairRecord {
   finish_time?: string | null
 }
 
+export interface RepairFormData {
+  roomNo: string
+  categoryCode: string
+  priority?: string
+  faultTitle: string
+  faultDesc: string
+  contactPhone?: string
+}
+
 export interface CleanRecord {
   clean_id: number | string
   room_no?: string
@@ -83,6 +94,12 @@ export interface CleanRecord {
   clean_status?: string | null
   remark?: string | null
   room_status?: string | null
+}
+
+export interface CleanFormData {
+  roomNo: string
+  status?: string
+  remark?: string
 }
 
 export interface RevenueRecord {
@@ -322,6 +339,10 @@ export function getRepairs(token: string, query?: RequestOptions['query']): Prom
   return request<RepairRecord[]>('/repairs', { token, query })
 }
 
+export function createRepair(token: string, data: RepairFormData): Promise<RepairRecord> {
+  return request<RepairRecord>('/repairs', { token, method: 'POST', body: data })
+}
+
 export function handleRepair(token: string, id: string | number, status: string, resultDesc?: string): Promise<RepairRecord> {
   return request<RepairRecord>(`/repairs/${id}/handle`, {
     token,
@@ -340,6 +361,10 @@ export function updateRepairRemark(token: string, id: string | number, remark: s
 
 export function getCleanRecords(token: string, query?: RequestOptions['query']): Promise<CleanRecord[]> {
   return request<CleanRecord[]>('/cleaning', { token, query })
+}
+
+export function createCleanRecord(token: string, data: CleanFormData): Promise<CleanRecord> {
+  return request<CleanRecord>('/cleaning', { token, method: 'POST', body: data })
 }
 
 export function resolveCleanRecord(token: string, id: string | number, remark?: string): Promise<CleanRecord> {

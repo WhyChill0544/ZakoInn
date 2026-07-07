@@ -15,6 +15,17 @@ async function findById(id) {
   return procedure.firstRow(procedureResult);
 }
 
+async function create(data) {
+  var procedureResult = await procedure.call('CALL proc_clean_create(?, ?, ?, ?)', [
+    data.room_no,
+    data.emp_id || null,
+    data.clean_status || '待二次清理',
+    data.remark || null
+  ]);
+
+  return procedure.firstRow(procedureResult);
+}
+
 async function resolve(id, data) {
   var procedureResult = await procedure.call('CALL proc_clean_resolve(?, ?, ?)', [
     id,
@@ -37,6 +48,7 @@ async function updateRemark(id, remark) {
 module.exports = {
   list: list,
   findById: findById,
+  create: create,
   resolve: resolve,
   updateRemark: updateRemark
 };

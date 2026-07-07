@@ -42,6 +42,38 @@ router.get('/', cleaningController.list);
 
 /**
  * @swagger
+ * /cleaning:
+ *   post:
+ *     summary: 登记清洁任务
+ *     tags: [清洁任务管理]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [roomNo]
+ *             properties:
+ *               roomNo:
+ *                 type: string
+ *                 description: 需要清洁的房间号
+ *               status:
+ *                 type: string
+ *                 enum: [待二次清理, 已打扫]
+ *                 description: 清洁任务状态，默认待二次清理
+ *               remark:
+ *                 type: string
+ *                 description: 清洁任务备注
+ *     responses:
+ *       201:
+ *         description: 清洁任务登记成功
+ */
+router.post('/', cleaningController.create);
+
+/**
+ * @swagger
  * /cleaning/{id}:
  *   get:
  *     summary: 查询清洁任务详情

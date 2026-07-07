@@ -1,10 +1,10 @@
 var cleaningService = require('../services/cleaningService');
 var response = require('./response');
 
-function handle(next, res, promise) {
+function handle(next, res, promise, created) {
   promise
     .then(function (data) {
-      return response.ok(res, data);
+      return created ? response.created(res, data, '操作成功') : response.ok(res, data);
     })
     .catch(function (err) {
       if (err.status) {
@@ -22,6 +22,10 @@ function detail(req, res, next) {
   handle(next, res, cleaningService.getCleaning(req.params.id));
 }
 
+function create(req, res, next) {
+  handle(next, res, cleaningService.createCleaning(req.body || {}, req.user), true);
+}
+
 function resolve(req, res, next) {
   handle(next, res, cleaningService.resolveCleaning(req.params.id, req.body || {}, req.user));
 }
@@ -33,6 +37,7 @@ function updateRemark(req, res, next) {
 module.exports = {
   list: list,
   detail: detail,
+  create: create,
   resolve: resolve,
   updateRemark: updateRemark
 };

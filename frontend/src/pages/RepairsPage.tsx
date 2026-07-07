@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Edit3, PlayCircle } from 'lucide-react'
-import { getRepairs, handleRepair, updateRepairRemark } from '../api'
-import type { RepairRecord } from '../api'
+import type { FormEvent } from 'react'
+import { CheckCircle2, Edit3, PlayCircle, Plus } from 'lucide-react'
+import { createRepair, getRepairs, handleRepair, updateRepairRemark } from '../api'
+import type { RepairFormData, RepairRecord } from '../api'
 import { DataTable } from '../components/DataTable'
 import { formatDateTime } from '../components/format'
+import { InputField, SelectField } from '../components/FormField'
 import { MessageBar } from '../components/MessageBar'
 import { Modal } from '../components/Modal'
 import { Panel } from '../components/Panel'
@@ -15,6 +17,15 @@ function repairStatus(record: RepairRecord) {
 
 export function RepairsPage({ token }: { token: string }) {
   const [repairs, setRepairs] = useState<RepairRecord[]>([])
+  const [form, setForm] = useState<RepairFormData>({
+    roomNo: '',
+    categoryCode: 'other',
+    priority: 'normal',
+    faultTitle: '',
+    faultDesc: '',
+    contactPhone: '',
+  })
+  const [createOpen, setCreateOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [handlingId, setHandlingId] = useState<string | number | null>(null)
   const [editingRepair, setEditingRepair] = useState<RepairRecord | null>(null)
@@ -48,6 +59,31 @@ export function RepairsPage({ token }: { token: string }) {
       await loadRepairs()
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : '报修任务处理失败')
+    } finally {
+      setHandlingId(null)
+    }
+  }
+
+  async function submitRepair(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setHandlingId('create')
+    setMessage('')
+    setError('')
+    try {
+      await createRepair(token, form)
+      setMessage('报修任务已登记')
+      setForm({
+        roomNo: '',
+        categoryCode: 'other',
+        priority: 'normal',
+        faultTitle: '',
+        faultDesc: '',
+        contactPhone: '',
+      })
+      setCreateOpen(false)
+      await loadRepairs()
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : '报修任务登记失败')
     } finally {
       setHandlingId(null)
     }
@@ -119,7 +155,16 @@ export function RepairsPage({ token }: { token: string }) {
 
   return (
     <div className="page-stack">
-      <Panel title="报修任务" subtitle="Repairs">
+      <Panel
+        title="报修任务"
+        subtitle="Repairs"
+        action={(
+          <button type="button" onClick={() => setCreateOpen(true)}>
+            <Plus size={16} />
+            报修登记
+          </button>
+        )}
+      >
         {message ? <MessageBar text={message} tone="success" /> : null}
         {error ? <MessageBar text={error} tone="error" /> : null}
         {loading ? (
@@ -132,6 +177,45 @@ export function RepairsPage({ token }: { token: string }) {
           />
         )}
       </Panel>
+
+      <Modal title="报修登记" open={createOpen} onClose={() => setCreateOpen(false)}>
+        <form className="form-grid modal-form" onSubmit={submitRepair}>
+          <InputField label="房间号" required value={form.roomNo} onChange={(value) => setForm({ ...form, roomNo: value })} />
+          <InputField label="故障标题" required value={form.faultTitle} onChange={(value) => setForm({ ...form, faultTitle: value })} />
+          <SelectField
+            label="故障分类"
+            value={form.categoryCode}
+            options={[
+              { value: 'electrical', label: '电器' },
+              { value: 'plumbing', label: '水暖' },
+              { value: 'furniture', label: '家具' },
+              { value: 'network', label: '网络' },
+              { value: 'cleaning', label: '清洁' },
+              { value: 'other', label: '其他' },
+            ]}
+            onChange={(value) => setForm({ ...form, categoryCode: value })}
+          />
+          <SelectField
+            label="优先级"
+            value={form.priority || 'normal'}
+            options={[
+              { value: 'low', label: '低' },
+              { value: 'normal', label: '普通' },
+              { value: 'urgent', label: '紧急' },
+            ]}
+            onChange={(value) => setForm({ ...form, priority: value })}
+          />
+          <InputField label="联系电话" value={form.contactPhone || ''} onChange={(value) => setForm({ ...form, contactPhone: value })} />
+          <label className="form-field modal-actions-full">
+            <span>故障描述</span>
+            <textarea required value={form.faultDesc} onChange={(event) => setForm({ ...form, faultDesc: event.target.value })} />
+          </label>
+          <div className="modal-actions modal-actions-full">
+            <button type="button" onClick={() => setCreateOpen(false)}>取消</button>
+            <button type="submit" disabled={handlingId === 'create'}>登记报修</button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal title="修改报修备注" open={Boolean(editingRepair)} onClose={() => setEditingRepair(null)}>
         <label className="form-field">

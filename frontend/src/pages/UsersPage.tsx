@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Plus } from 'lucide-react'
+import { Edit3, Plus } from 'lucide-react'
 import { createUser, getUsers, updateUser } from '../api'
 import type { StaffUser, UserFormData } from '../api'
 import { DataTable } from '../components/DataTable'
@@ -52,6 +52,8 @@ export function UsersPage({ token }: UsersPageProps) {
   const [users, setUsers] = useState<StaffUser[]>([])
   const [form, setForm] = useState<UserFormData>(defaultForm)
   const [modalOpen, setModalOpen] = useState(false)
+  const [editingUser, setEditingUser] = useState<StaffUser | null>(null)
+  const [editForm, setEditForm] = useState({ name: '', password: '' })
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | number | null>(null)
@@ -113,6 +115,35 @@ export function UsersPage({ token }: UsersPageProps) {
     }
   }
 
+  function openEditUser(user: StaffUser) {
+    setEditingUser(user)
+    setEditForm({ name: user.emp_name || '', password: '' })
+  }
+
+  async function submitEditUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!editingUser) return
+
+    setSubmitting(true)
+    setError('')
+    setMessage('')
+
+    try {
+      await updateUser(token, editingUser.emp_id, {
+        name: editForm.name,
+        password: editForm.password || undefined,
+      })
+      setMessage('员工账号已更新')
+      setEditingUser(null)
+      setEditForm({ name: '', password: '' })
+      await loadUsers()
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : '员工账号修改失败')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   const rows = users.map((item) => [
     item.emp_id,
     showValue(item.emp_name),
@@ -131,6 +162,10 @@ export function UsersPage({ token }: UsersPageProps) {
       ))}
     </select>,
     showValue(item.entry_time),
+    <button key={`edit-${item.emp_id}`} type="button" onClick={() => openEditUser(item)}>
+      <Edit3 size={16} />
+      编辑
+    </button>,
   ])
 
   return (
@@ -151,7 +186,7 @@ export function UsersPage({ token }: UsersPageProps) {
           <div className="empty-state">正在加载员工账号...</div>
         ) : (
           <DataTable
-            headers={['ID', '姓名', '账号', '职位', '电话', '状态', '入职日期']}
+            headers={['ID', '姓名', '账号', '职位', '电话', '状态', '入职日期', '操作']}
             rows={rows}
             emptyText="暂无员工账号"
           />
@@ -172,6 +207,17 @@ export function UsersPage({ token }: UsersPageProps) {
           <div className="modal-actions modal-actions-full">
             <button type="button" onClick={() => setModalOpen(false)}>取消</button>
             <button type="submit" disabled={submitting}>{submitting ? '正在创建' : '创建用户'}</button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal title="编辑员工账号" open={Boolean(editingUser)} onClose={() => setEditingUser(null)}>
+        <form className="form-grid modal-form" onSubmit={submitEditUser}>
+          <InputField label="姓名" required value={editForm.name} onChange={(value) => setEditForm({ ...editForm, name: value })} />
+          <InputField label="新密码" type="password" value={editForm.password} placeholder="留空则不修改密码" onChange={(value) => setEditForm({ ...editForm, password: value })} />
+          <div className="modal-actions modal-actions-full">
+            <button type="button" onClick={() => setEditingUser(null)}>取消</button>
+            <button type="submit" disabled={submitting}>{submitting ? '正在保存' : '保存修改'}</button>
           </div>
         </form>
       </Modal>

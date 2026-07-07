@@ -116,6 +116,12 @@ BEGIN
         clean_emp_id = NEW.emp_id
     WHERE room_no = NEW.room_no
       AND room_status = '待打扫';
+  ELSE
+    UPDATE room
+    SET room_status = '待打扫',
+        clean_emp_id = NEW.emp_id
+    WHERE room_no = NEW.room_no
+      AND room_status NOT IN ('已入住', '维修中', '停用');
   END IF;
 END$$
 
