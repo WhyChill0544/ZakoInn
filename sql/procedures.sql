@@ -11,6 +11,123 @@ BEGIN
   LIMIT 1;
 END$$
 
+DROP PROCEDURE IF EXISTS proc_user_list$$
+CREATE PROCEDURE proc_user_list(
+  IN p_keyword VARCHAR(100),
+  IN p_emp_post VARCHAR(30),
+  IN p_emp_status VARCHAR(30)
+)
+BEGIN
+  SELECT emp_id, emp_name, emp_age, emp_sex, emp_post, emp_salary,
+         emp_address, emp_phone, emp_account, emp_status, entry_time, leave_time
+  FROM employee
+  WHERE (p_keyword IS NULL
+         OR emp_name LIKE CONCAT('%', p_keyword, '%')
+         OR emp_account LIKE CONCAT('%', p_keyword, '%')
+         OR emp_phone LIKE CONCAT('%', p_keyword, '%'))
+    AND (p_emp_post IS NULL OR emp_post = p_emp_post)
+    AND (p_emp_status IS NULL OR emp_status = p_emp_status)
+  ORDER BY emp_id DESC;
+END$$
+
+DROP PROCEDURE IF EXISTS proc_user_find_by_id$$
+CREATE PROCEDURE proc_user_find_by_id(IN p_emp_id INT)
+BEGIN
+  SELECT emp_id, emp_name, emp_age, emp_sex, emp_post, emp_salary,
+         emp_address, emp_phone, emp_account, emp_status, entry_time, leave_time
+  FROM employee
+  WHERE emp_id = p_emp_id
+  LIMIT 1;
+END$$
+
+DROP PROCEDURE IF EXISTS proc_user_create$$
+CREATE PROCEDURE proc_user_create(
+  IN p_emp_name VARCHAR(50),
+  IN p_emp_age INT,
+  IN p_emp_sex VARCHAR(10),
+  IN p_emp_post VARCHAR(30),
+  IN p_emp_salary DECIMAL(10, 2),
+  IN p_emp_address VARCHAR(150),
+  IN p_emp_phone VARCHAR(20),
+  IN p_emp_account VARCHAR(50),
+  IN p_emp_pwd VARCHAR(255),
+  IN p_emp_status VARCHAR(30),
+  IN p_entry_time DATE,
+  IN p_leave_time DATE
+)
+BEGIN
+  DECLARE v_emp_id INT;
+
+  INSERT INTO employee
+    (emp_name, emp_age, emp_sex, emp_post, emp_salary, emp_address, emp_phone,
+     emp_account, emp_pwd, emp_status, entry_time, leave_time)
+  VALUES
+    (p_emp_name, p_emp_age, p_emp_sex, IFNULL(p_emp_post, '前台'),
+     IFNULL(p_emp_salary, 0), p_emp_address, p_emp_phone, p_emp_account,
+     p_emp_pwd, IFNULL(p_emp_status, '在职'), p_entry_time, p_leave_time);
+
+  SET v_emp_id = LAST_INSERT_ID();
+  CALL proc_user_find_by_id(v_emp_id);
+END$$
+
+DROP PROCEDURE IF EXISTS proc_user_update$$
+CREATE PROCEDURE proc_user_update(
+  IN p_emp_id INT,
+  IN p_has_emp_name TINYINT,
+  IN p_emp_name VARCHAR(50),
+  IN p_has_emp_age TINYINT,
+  IN p_emp_age INT,
+  IN p_has_emp_sex TINYINT,
+  IN p_emp_sex VARCHAR(10),
+  IN p_has_emp_post TINYINT,
+  IN p_emp_post VARCHAR(30),
+  IN p_has_emp_salary TINYINT,
+  IN p_emp_salary DECIMAL(10, 2),
+  IN p_has_emp_address TINYINT,
+  IN p_emp_address VARCHAR(150),
+  IN p_has_emp_phone TINYINT,
+  IN p_emp_phone VARCHAR(20),
+  IN p_has_emp_account TINYINT,
+  IN p_emp_account VARCHAR(50),
+  IN p_has_emp_pwd TINYINT,
+  IN p_emp_pwd VARCHAR(255),
+  IN p_has_emp_status TINYINT,
+  IN p_emp_status VARCHAR(30),
+  IN p_has_entry_time TINYINT,
+  IN p_entry_time DATE,
+  IN p_has_leave_time TINYINT,
+  IN p_leave_time DATE
+)
+BEGIN
+  UPDATE employee
+  SET emp_name = IF(p_has_emp_name = 1, p_emp_name, emp_name),
+      emp_age = IF(p_has_emp_age = 1, p_emp_age, emp_age),
+      emp_sex = IF(p_has_emp_sex = 1, p_emp_sex, emp_sex),
+      emp_post = IF(p_has_emp_post = 1, p_emp_post, emp_post),
+      emp_salary = IF(p_has_emp_salary = 1, p_emp_salary, emp_salary),
+      emp_address = IF(p_has_emp_address = 1, p_emp_address, emp_address),
+      emp_phone = IF(p_has_emp_phone = 1, p_emp_phone, emp_phone),
+      emp_account = IF(p_has_emp_account = 1, p_emp_account, emp_account),
+      emp_pwd = IF(p_has_emp_pwd = 1, p_emp_pwd, emp_pwd),
+      emp_status = IF(p_has_emp_status = 1, p_emp_status, emp_status),
+      entry_time = IF(p_has_entry_time = 1, p_entry_time, entry_time),
+      leave_time = IF(p_has_leave_time = 1, p_leave_time, leave_time)
+  WHERE emp_id = p_emp_id;
+
+  CALL proc_user_find_by_id(p_emp_id);
+END$$
+
+DROP PROCEDURE IF EXISTS proc_user_delete$$
+CREATE PROCEDURE proc_user_delete(IN p_emp_id INT)
+BEGIN
+  UPDATE employee
+  SET emp_status = '离职',
+      leave_time = IFNULL(leave_time, CURRENT_DATE)
+  WHERE emp_id = p_emp_id;
+
+  SELECT ROW_COUNT() AS affectedRows;
+END$$
+
 DROP PROCEDURE IF EXISTS proc_check_in$$
 CREATE PROCEDURE proc_check_in(
   IN p_cust_name VARCHAR(50),

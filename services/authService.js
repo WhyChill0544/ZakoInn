@@ -1,16 +1,33 @@
+var bcrypt = require('bcryptjs');
 var employeeModel = require('../models/employeeModel');
 var sessionStore = require('../middleware/sessionStore');
 var AppError = require('./errors');
 
-// 登录校验：检查账号密码、员工状态，并生成登录 token。
+function isBcryptHash(value) {
+  return typeof value === 'string' && /^\$2[aby]\$\d{2}\$/.test(value);
+}
+
+async function verifyPassword(inputPassword, storedPassword) {
+  if (!storedPassword) {
+    return false;
+  }
+
+  if (isBcryptHash(storedPassword)) {
+    return bcrypt.compare(inputPassword, storedPassword);
+  }
+
+  return inputPassword === storedPassword;
+}
+
 async function login(username, password) {
   if (!username || !password) {
     throw new AppError(400, '账号和密码不能为空');
   }
 
   var employee = await employeeModel.findByAccount(username);
+  var passwordMatched = employee ? await verifyPassword(password, employee.emp_pwd) : false;
 
-  if (!employee || employee.emp_pwd !== password) {
+  if (!employee || !passwordMatched) {
     throw new AppError(401, '账号或密码错误');
   }
 
