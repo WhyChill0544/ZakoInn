@@ -1,4 +1,5 @@
 var maintenanceReqModel = require('../models/maintenance_reqModel');
+var auditService = require('./auditService');
 var AppError = require('./errors');
 
 function firstValue() {
@@ -29,7 +30,7 @@ async function getRepair(id) {
   return repair;
 }
 
-async function createRepair(body, user) {
+async function createRepair(body, user, ip) {
   var repairData = {
     room_no: firstValue(body.room_no, body.roomNo),
     cust_id: firstValue(body.cust_id, body.customerId),
@@ -56,10 +57,12 @@ async function createRepair(body, user) {
     throw new AppError(400, '故障描述不能为空');
   }
 
-  return maintenanceReqModel.create(repairData);
+  var repair = await maintenanceReqModel.create(repairData);
+  await auditService.record(user, ip, '报修处理', '登记报修：房间 ' + repairData.room_no + '，' + repairData.fault_title);
+  return repair;
 }
 
-async function handleRepair(id, body, user) {
+async function handleRepair(id, body, user, ip) {
   await getRepair(id);
 
   var handleData = {
@@ -72,12 +75,16 @@ async function handleRepair(id, body, user) {
     throw new AppError(400, '报修状态不能为空');
   }
 
-  return maintenanceReqModel.handle(id, handleData);
+  var repair = await maintenanceReqModel.handle(id, handleData);
+  await auditService.record(user, ip, '报修处理', '处理报修：报修单 ' + id + ' -> ' + handleData.status_code);
+  return repair;
 }
 
-async function updateRepairRemark(id, body) {
+async function updateRepairRemark(id, body, user, ip) {
   await getRepair(id);
-  return maintenanceReqModel.updateRemark(id, firstValue(body.remark, body.faultDesc, body.content, ''));
+  var repair = await maintenanceReqModel.updateRemark(id, firstValue(body.remark, body.faultDesc, body.content, ''));
+  await auditService.record(user, ip, '报修处理', '修改报修备注：报修单 ' + id);
+  return repair;
 }
 
 module.exports = {

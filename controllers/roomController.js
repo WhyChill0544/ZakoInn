@@ -27,22 +27,22 @@ function detail(req, res, next) {
 
 // POST /rooms：新增房间。
 function create(req, res, next) {
-  handle(next, res, roomService.createRoom(req.body), true);
+  handle(next, res, roomService.createRoom(req.body, req.user, req.ip), true);
 }
 
 // PATCH /rooms/:id：修改房间基础信息。
 function update(req, res, next) {
-  handle(next, res, roomService.updateRoom(req.params.id, req.body));
+  handle(next, res, roomService.updateRoom(req.params.id, req.body, req.user, req.ip));
 }
 
 // DELETE /rooms/:id：删除房间。
 function remove(req, res, next) {
-  handle(next, res, roomService.deleteRoom(req.params.id));
+  handle(next, res, roomService.deleteRoom(req.params.id, req.user, req.ip));
 }
 
 // PATCH /rooms/:id/status：修改房态或备注。
 function updateStatus(req, res, next) {
-  handle(next, res, roomService.updateStatus(req.params.id, req.body));
+  handle(next, res, roomService.updateStatus(req.params.id, req.body, req.user, req.ip));
 }
 
 module.exports = {

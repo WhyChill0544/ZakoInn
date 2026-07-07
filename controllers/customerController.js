@@ -27,12 +27,12 @@ function detail(req, res, next) {
 
 // POST /customers：新增客户。
 function create(req, res, next) {
-  handle(next, res, customerService.createCustomer(req.body), true);
+  handle(next, res, customerService.createCustomer(req.body, req.user, req.ip), true);
 }
 
 // PATCH /customers/:id：修改客户信息。
 function update(req, res, next) {
-  handle(next, res, customerService.updateCustomer(req.params.id, req.body));
+  handle(next, res, customerService.updateCustomer(req.params.id, req.body, req.user, req.ip));
 }
 
 module.exports = {

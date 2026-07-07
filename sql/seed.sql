@@ -113,7 +113,7 @@ VALUES
 INSERT INTO clean_record
   (room_no, emp_id, clean_time, clean_status, remark)
 VALUES
-  ('205', (SELECT emp_id FROM employee WHERE emp_account = 'clean001'), '2026-07-06 10:00:00', '待清理', '客房布草待补齐'),
+  ('205', (SELECT emp_id FROM employee WHERE emp_account = 'clean001'), '2026-07-06 10:00:00', '待二次清理', '客房布草待补齐'),
   ('302', (SELECT emp_id FROM employee WHERE emp_account = 'clean001'), '2026-07-05 13:00:00', '已打扫', '1'),
   ('103', (SELECT emp_id FROM employee WHERE emp_account = 'clean001'), '2026-07-06 09:20:00', '已打扫', '完成');
 

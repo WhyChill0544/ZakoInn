@@ -1,4 +1,5 @@
 var cleaningModel = require('../models/cleaningModel');
+var auditService = require('./auditService');
 var AppError = require('./errors');
 
 function firstValue() {
@@ -26,7 +27,7 @@ async function getCleaning(id) {
   return record;
 }
 
-async function createCleaning(body, user) {
+async function createCleaning(body, user, ip) {
   var cleaningData = {
     room_no: firstValue(body.room_no, body.roomNo),
     emp_id: firstValue(body.emp_id, body.empId, user && user.id),
@@ -38,20 +39,26 @@ async function createCleaning(body, user) {
     throw new AppError(400, '房间号不能为空');
   }
 
-  return cleaningModel.create(cleaningData);
+  var cleaning = await cleaningModel.create(cleaningData);
+  await auditService.record(user, ip, '其他', '登记清洁任务：房间 ' + cleaningData.room_no);
+  return cleaning;
 }
 
-async function resolveCleaning(id, body, user) {
+async function resolveCleaning(id, body, user, ip) {
   await getCleaning(id);
-  return cleaningModel.resolve(id, {
+  var cleaning = await cleaningModel.resolve(id, {
     emp_id: firstValue(body.emp_id, body.empId, user && user.id),
     remark: firstValue(body.remark, body.resultDesc, body.handleResult)
   });
+  await auditService.record(user, ip, '其他', '解决清洁任务：清洁记录 ' + id);
+  return cleaning;
 }
 
-async function updateCleaningRemark(id, body) {
+async function updateCleaningRemark(id, body, user, ip) {
   await getCleaning(id);
-  return cleaningModel.updateRemark(id, firstValue(body.remark, body.note, body.content, ''));
+  var cleaning = await cleaningModel.updateRemark(id, firstValue(body.remark, body.note, body.content, ''));
+  await auditService.record(user, ip, '其他', '修改清洁备注：清洁记录 ' + id);
+  return cleaning;
 }
 
 module.exports = {

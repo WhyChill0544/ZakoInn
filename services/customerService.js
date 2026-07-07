@@ -1,4 +1,5 @@
 var customerModel = require('../models/customerModel');
+var auditService = require('./auditService');
 var AppError = require('./errors');
 
 // 把前端客户字段转换成数据库客户表字段。
@@ -33,18 +34,22 @@ async function getCustomer(id) {
 }
 
 // 新增客户，并检查姓名、电话、身份证号。
-async function createCustomer(body) {
+async function createCustomer(body, user, ip) {
   var customerData = mapCustomerInput(body);
   if (!customerData.cust_name || !customerData.cust_phone || !customerData.cust_idcard) {
     throw new AppError(400, '客户姓名、电话和身份证号不能为空');
   }
-  return customerModel.create(customerData);
+  var customer = await customerModel.create(customerData);
+  await auditService.record(user, ip, '其他', '新增客户信息：' + customerData.cust_name);
+  return customer;
 }
 
 // 修改客户信息。
-async function updateCustomer(id, body) {
+async function updateCustomer(id, body, user, ip) {
   await getCustomer(id);
-  return customerModel.update(id, mapCustomerInput(body));
+  var customer = await customerModel.update(id, mapCustomerInput(body));
+  await auditService.record(user, ip, '其他', '修改客户信息：客户 ' + id);
+  return customer;
 }
 
 module.exports = {

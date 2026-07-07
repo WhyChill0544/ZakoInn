@@ -23,15 +23,15 @@ function detail(req, res, next) {
 }
 
 function create(req, res, next) {
-  handle(next, res, maintenanceReqService.createRepair(req.body, req.user), true);
+  handle(next, res, maintenanceReqService.createRepair(req.body, req.user, req.ip), true);
 }
 
 function handleRepair(req, res, next) {
-  handle(next, res, maintenanceReqService.handleRepair(req.params.id, req.body, req.user));
+  handle(next, res, maintenanceReqService.handleRepair(req.params.id, req.body, req.user, req.ip));
 }
 
 function updateRemark(req, res, next) {
-  handle(next, res, maintenanceReqService.updateRepairRemark(req.params.id, req.body || {}));
+  handle(next, res, maintenanceReqService.updateRepairRemark(req.params.id, req.body || {}, req.user, req.ip));
 }
 
 module.exports = {

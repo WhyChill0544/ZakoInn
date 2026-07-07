@@ -17,7 +17,7 @@ function handle(next, res, promise, created) {
 
 // POST /checkins：办理入住。
 function create(req, res, next) {
-  handle(next, res, checkinService.createCheckIn(req.body, req.user), true);
+  handle(next, res, checkinService.createCheckIn(req.body, req.user, req.ip), true);
 }
 
 // GET /checkins：查询入住记录列表。
@@ -32,7 +32,7 @@ function detail(req, res, next) {
 
 // POST /checkins/:id/checkout：办理退房。
 function checkout(req, res, next) {
-  handle(next, res, checkinService.checkout(req.params.id, req.body || {}, req.user));
+  handle(next, res, checkinService.checkout(req.params.id, req.body || {}, req.user, req.ip));
 }
 
 module.exports = {

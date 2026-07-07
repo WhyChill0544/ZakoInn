@@ -175,23 +175,6 @@ BEGIN
   WHERE goods_id = NEW.goods_id;
 END$$
 
-DROP TRIGGER IF EXISTS trg_income_after_insert$$
-CREATE TRIGGER trg_income_after_insert
-AFTER INSERT ON finance_income
-FOR EACH ROW
-BEGIN
-  INSERT INTO sys_log
-    (emp_id, operate_type, operate_content, operate_time, ip_addr)
-  VALUES
-    (
-      NEW.emp_id,
-      '收款',
-      CONCAT('新增收入流水，来源：', NEW.income_source, '，金额：', NEW.income_amount),
-      NEW.pay_time,
-      NULL
-    );
-END$$
-
 DROP TRIGGER IF EXISTS trg_complaint_before_update$$
 CREATE TRIGGER trg_complaint_before_update
 BEFORE UPDATE ON complaint

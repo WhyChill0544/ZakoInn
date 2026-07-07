@@ -711,6 +711,53 @@ BEGIN
   CALL proc_clean_find_by_id(p_clean_id);
 END$$
 
+DROP PROCEDURE IF EXISTS proc_log_list$$
+CREATE PROCEDURE proc_log_list(
+  IN p_keyword VARCHAR(100),
+  IN p_operate_type VARCHAR(30),
+  IN p_emp_id INT
+)
+BEGIN
+  SELECT l.log_id, l.emp_id, e.emp_name, e.emp_account,
+         l.operate_type, l.operate_content, l.operate_time, l.ip_addr
+  FROM sys_log l
+  LEFT JOIN employee e ON l.emp_id = e.emp_id
+  WHERE (p_keyword IS NULL
+         OR l.operate_type LIKE CONCAT('%', p_keyword, '%')
+         OR l.operate_content LIKE CONCAT('%', p_keyword, '%')
+         OR l.ip_addr LIKE CONCAT('%', p_keyword, '%')
+         OR e.emp_name LIKE CONCAT('%', p_keyword, '%')
+         OR e.emp_account LIKE CONCAT('%', p_keyword, '%'))
+    AND (p_operate_type IS NULL OR l.operate_type = p_operate_type)
+    AND (p_emp_id IS NULL OR l.emp_id = p_emp_id)
+  ORDER BY l.operate_time DESC, l.log_id DESC;
+END$$
+
+DROP PROCEDURE IF EXISTS proc_log_create$$
+CREATE PROCEDURE proc_log_create(
+  IN p_emp_id INT,
+  IN p_operate_type VARCHAR(30),
+  IN p_operate_content VARCHAR(255),
+  IN p_ip_addr VARCHAR(50)
+)
+BEGIN
+  DECLARE v_log_id INT;
+
+  INSERT INTO sys_log
+    (emp_id, operate_type, operate_content, operate_time, ip_addr)
+  VALUES
+    (p_emp_id, p_operate_type, p_operate_content, CURRENT_TIMESTAMP, p_ip_addr);
+
+  SET v_log_id = LAST_INSERT_ID();
+
+  SELECT l.log_id, l.emp_id, e.emp_name, e.emp_account,
+         l.operate_type, l.operate_content, l.operate_time, l.ip_addr
+  FROM sys_log l
+  LEFT JOIN employee e ON l.emp_id = e.emp_id
+  WHERE l.log_id = v_log_id
+  LIMIT 1;
+END$$
+
 DROP PROCEDURE IF EXISTS proc_dashboard_overview$$
 CREATE PROCEDURE proc_dashboard_overview(IN p_stat_date DATE)
 BEGIN

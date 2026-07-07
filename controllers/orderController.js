@@ -27,12 +27,12 @@ function detail(req, res, next) {
 
 // PATCH /orders/:id：修改订单基础信息。
 function update(req, res, next) {
-  handle(next, res, orderService.updateOrder(req.params.id, req.body));
+  handle(next, res, orderService.updateOrder(req.params.id, req.body, req.user, req.ip));
 }
 
 // POST /orders/:id/cancel：取消错误订单。
 function cancel(req, res, next) {
-  handle(next, res, orderService.cancelOrder(req.params.id));
+  handle(next, res, orderService.cancelOrder(req.params.id, req.user, req.ip));
 }
 
 module.exports = {

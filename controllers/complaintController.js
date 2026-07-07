@@ -27,12 +27,12 @@ function detail(req, res, next) {
 
 // POST /complaints：新增投诉。
 function create(req, res, next) {
-  handle(next, res, complaintService.createComplaint(req.body, req.user), true);
+  handle(next, res, complaintService.createComplaint(req.body, req.user, req.ip), true);
 }
 
 // POST /complaints/:id/handle：处理投诉。
 function handleComplaint(req, res, next) {
-  handle(next, res, complaintService.handleComplaint(req.params.id, req.body, req.user));
+  handle(next, res, complaintService.handleComplaint(req.params.id, req.body, req.user, req.ip));
 }
 
 module.exports = {

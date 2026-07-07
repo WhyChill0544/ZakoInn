@@ -22,17 +22,17 @@ function list(req, res, next) {
 
 // POST /fees：新增客房小商品消费。
 function create(req, res, next) {
-  handle(next, res, feeService.createFee(req.body), true);
+  handle(next, res, feeService.createFee(req.body, req.user, req.ip), true);
 }
 
 // PATCH /fees/:id：修改消费记录。
 function update(req, res, next) {
-  handle(next, res, feeService.updateFee(req.params.id, req.body));
+  handle(next, res, feeService.updateFee(req.params.id, req.body, req.user, req.ip));
 }
 
 // DELETE /fees/:id：删除消费记录。
 function remove(req, res, next) {
-  handle(next, res, feeService.deleteFee(req.params.id));
+  handle(next, res, feeService.deleteFee(req.params.id, req.user, req.ip));
 }
 
 module.exports = {

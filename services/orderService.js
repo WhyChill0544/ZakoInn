@@ -1,4 +1,5 @@
 var orderModel = require('../models/orderModel');
+var auditService = require('./auditService');
 var AppError = require('./errors');
 
 async function listOrders(query) {
@@ -47,20 +48,22 @@ function mapOrderInput(body) {
   return orderData;
 }
 
-async function updateOrder(id, body) {
+async function updateOrder(id, body, user, ip) {
   var orderData = mapOrderInput(body || {});
   var order = await orderModel.update(id, orderData);
   if (!order) {
     throw new AppError(404, '订单不存在');
   }
+  await auditService.record(user, ip, orderData.order_price !== undefined ? '改价' : '其他', '修改订单：' + id);
   return order;
 }
 
-async function cancelOrder(id) {
+async function cancelOrder(id, user, ip) {
   var order = await orderModel.cancel(id);
   if (!order) {
     throw new AppError(404, '订单不存在');
   }
+  await auditService.record(user, ip, '其他', '取消订单：' + id);
   return order;
 }
 

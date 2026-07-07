@@ -1,4 +1,5 @@
 var roomModel = require('../models/roomModel');
+var auditService = require('./auditService');
 var AppError = require('./errors');
 
 // 把前端传来的字段名转换成数据库字段名。
@@ -34,22 +35,26 @@ async function getRoom(roomNo) {
 }
 
 // 新增房间，并检查必填字段。
-async function createRoom(body) {
+async function createRoom(body, user, ip) {
   var roomData = mapRoomInput(body);
   if (!roomData.room_no || !roomData.room_type || roomData.room_price === undefined) {
     throw new AppError(400, '房间号、房型和房价不能为空');
   }
-  return roomModel.create(roomData);
+  var room = await roomModel.create(roomData);
+  await auditService.record(user, ip, '其他', '新增房间：' + roomData.room_no);
+  return room;
 }
 
 // 修改房间基础信息。
-async function updateRoom(roomNo, body) {
+async function updateRoom(roomNo, body, user, ip) {
   await getRoom(roomNo);
-  return roomModel.update(roomNo, mapRoomInput(body));
+  var room = await roomModel.update(roomNo, mapRoomInput(body));
+  await auditService.record(user, ip, '改价', '修改房间信息：' + roomNo);
+  return room;
 }
 
 // 修改房间状态或备注，支持把备注主动改为 null。
-async function updateStatus(roomNo, body) {
+async function updateStatus(roomNo, body, user, ip) {
   await getRoom(roomNo);
 
   var roomStatusData = {};
@@ -66,11 +71,13 @@ async function updateStatus(roomNo, body) {
     roomStatusData.fault_desc = body.fault_desc;
   }
 
-  return roomModel.update(roomNo, roomStatusData);
+  var room = await roomModel.update(roomNo, roomStatusData);
+  await auditService.record(user, ip, '其他', '修改房态：' + roomNo + ' -> ' + (roomStatusData.room_status || '仅备注'));
+  return room;
 }
 
 // 删除房间，正在入住的房间不允许删除。
-async function deleteRoom(roomNo) {
+async function deleteRoom(roomNo, user, ip) {
   var room = await getRoom(roomNo);
   if (room.room_status === '已入住') {
     throw new AppError(409, '房间正在入住，不能删除');
@@ -80,6 +87,7 @@ async function deleteRoom(roomNo) {
   if (!affectedRows) {
     throw new AppError(404, '房间不存在');
   }
+  await auditService.record(user, ip, '其他', '删除房间：' + roomNo);
   return { room_no: roomNo };
 }
 

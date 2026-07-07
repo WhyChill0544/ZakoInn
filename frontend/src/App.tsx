@@ -15,6 +15,7 @@ import {
   LogOut,
   MessageSquareWarning,
   Moon,
+  ScrollText,
   Search,
   Sparkles,
   Sun,
@@ -32,6 +33,7 @@ import { ComplaintsPage } from './pages/ComplaintsPage'
 import { CustomersPage } from './pages/CustomersPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { FinancePage } from './pages/FinancePage'
+import { LogsPage } from './pages/LogsPage'
 import { OrdersPage } from './pages/OrdersPage'
 import { RepairsPage } from './pages/RepairsPage'
 import { RoomsPage } from './pages/RoomsPage'
@@ -56,6 +58,7 @@ type PageKey =
   | 'finance'
   | 'repairs'
   | 'cleaning'
+  | 'logs'
   | 'users'
 
 interface NavItem {
@@ -79,6 +82,7 @@ const navItems: NavItem[] = [
   { key: 'finance', labelZh: '财务统计', labelEn: 'Finance', helperZh: '前台管理', helperEn: 'Front desk', icon: CircleDollarSign, roles: ['前台'] },
   { key: 'repairs', labelZh: '报修任务', labelEn: 'Repairs', helperZh: '维修处理', helperEn: 'Maintenance', icon: Wrench, roles: ['维修'] },
   { key: 'cleaning', labelZh: '清洁任务', labelEn: 'Cleaning', helperZh: '保洁处理', helperEn: 'Housekeeping', icon: Sparkles, roles: ['保洁'] },
+  { key: 'logs', labelZh: '操作日志', labelEn: 'Logs', helperZh: '审计记录', helperEn: 'Audit trail', icon: ScrollText },
   { key: 'users', labelZh: '员工账号', labelEn: 'Users', helperZh: '新建用户', helperEn: 'Create users', icon: UserPlus },
 ]
 
@@ -391,6 +395,7 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
         {activePage === 'finance' ? <FinancePage token={token} /> : null}
         {activePage === 'repairs' ? <RepairsPage token={token} /> : null}
         {activePage === 'cleaning' ? <CleaningPage token={token} /> : null}
+        {activePage === 'logs' && isAdmin ? <LogsPage token={token} /> : null}
         {activePage === 'users' && isAdmin ? <UsersPage token={token} /> : null}
       </section>
     </main>

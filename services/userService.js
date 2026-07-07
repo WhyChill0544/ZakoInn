@@ -1,5 +1,6 @@
 var bcrypt = require('bcryptjs');
 var userModel = require('../models/userModel');
+var auditService = require('./auditService');
 var AppError = require('./errors');
 
 var ROLE_MAP = {
@@ -92,7 +93,7 @@ async function getUser(id, currentUser) {
   return user;
 }
 
-async function createUser(body, currentUser) {
+async function createUser(body, currentUser, ip) {
   ensureAdmin(currentUser);
 
   var password = firstValue(body.password, body.emp_pwd);
@@ -121,10 +122,12 @@ async function createUser(body, currentUser) {
   }
 
   userData.emp_pwd = await bcrypt.hash(password, 10);
-  return userModel.create(userData);
+  var user = await userModel.create(userData);
+  await auditService.record(currentUser, ip, '员工修改', '新增员工账号：' + userData.emp_account);
+  return user;
 }
 
-async function updateUser(id, body, currentUser) {
+async function updateUser(id, body, currentUser, ip) {
   ensureAdmin(currentUser);
   await getUser(id, currentUser);
 
@@ -147,10 +150,12 @@ async function updateUser(id, body, currentUser) {
     userData.emp_pwd = await bcrypt.hash(password, 10);
   }
 
-  return userModel.update(id, userData);
+  var user = await userModel.update(id, userData);
+  await auditService.record(currentUser, ip, '员工修改', '修改员工账号：员工 ' + id);
+  return user;
 }
 
-async function removeUser(id, currentUser) {
+async function removeUser(id, currentUser, ip) {
   ensureAdmin(currentUser);
 
   if (String(currentUser.id) === String(id)) {
@@ -162,6 +167,7 @@ async function removeUser(id, currentUser) {
     throw new AppError(404, '员工账号不存在');
   }
 
+  await auditService.record(currentUser, ip, '员工修改', '删除员工账号：员工 ' + id);
   return { affectedRows: affectedRows };
 }
 

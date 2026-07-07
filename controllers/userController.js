@@ -23,15 +23,15 @@ function detail(req, res, next) {
 }
 
 function create(req, res, next) {
-  handle(next, res, userService.createUser(req.body, req.user), true);
+  handle(next, res, userService.createUser(req.body, req.user, req.ip), true);
 }
 
 function update(req, res, next) {
-  handle(next, res, userService.updateUser(req.params.id, req.body, req.user));
+  handle(next, res, userService.updateUser(req.params.id, req.body, req.user, req.ip));
 }
 
 function remove(req, res, next) {
-  handle(next, res, userService.removeUser(req.params.id, req.user));
+  handle(next, res, userService.removeUser(req.params.id, req.user, req.ip));
 }
 
 module.exports = {

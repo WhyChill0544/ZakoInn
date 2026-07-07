@@ -28,6 +28,17 @@ export interface StaffUser {
   leave_time?: string | null
 }
 
+export interface OperationLog {
+  log_id: number | string
+  emp_id?: number | string | null
+  emp_name?: string | null
+  emp_account?: string | null
+  operate_type?: string | null
+  operate_content?: string | null
+  operate_time?: string | null
+  ip_addr?: string | null
+}
+
 export interface UserFormData {
   name: string
   username: string
@@ -333,6 +344,10 @@ export function createUser(token: string, data: UserFormData): Promise<StaffUser
 
 export function updateUser(token: string, id: string | number, data: UserUpdateData): Promise<StaffUser> {
   return request<StaffUser>(`/user/${id}`, { token, method: 'PATCH', body: data })
+}
+
+export function getOperationLogs(token: string, query?: RequestOptions['query']): Promise<OperationLog[]> {
+  return request<OperationLog[]>('/logs', { token, query })
 }
 
 export function getRepairs(token: string, query?: RequestOptions['query']): Promise<RepairRecord[]> {
