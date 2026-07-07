@@ -100,7 +100,6 @@ export function DashboardPage({ token, language, onNavigate }: DashboardPageProp
         <div>
           <p className="section-kicker">{chooseText(language, 'PMS 工作台', 'PMS workspace')}</p>
           <h2>{chooseText(language, '宾馆运营看板：房态、入住与结算', 'Hotel operations: rooms, check-ins, and settlement')}</h2>
-          <p>{chooseText(language, '数据来自后端真实接口，房态、订单和收入会随着数据库变化刷新。', 'Data comes from real backend APIs and updates with the database.')}</p>
         </div>
         <button type="button" onClick={loadData}>
           <RefreshCw size={16} />
@@ -157,9 +156,6 @@ export function DashboardPage({ token, language, onNavigate }: DashboardPageProp
               <div><span>{chooseText(language, '需关注房间', 'Rooms needing attention')}</span><strong>{chooseText(language, `${busyRoomCount} 间`, `${busyRoomCount} rooms`)}</strong></div>
               <button type="button" onClick={() => onNavigate('rooms')}>{chooseText(language, '查看房间管理', 'View rooms')}</button>
             </div>
-          </div>
-          <div className="hint-box">
-            {chooseText(language, '空闲房间可直接办理入住；待打扫房间需完成清洁后再安排住客。', 'Available rooms can be checked in directly; rooms waiting for cleaning should be finished first.')}
           </div>
         </Panel>
 
