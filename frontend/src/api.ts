@@ -1,4 +1,4 @@
-const API_PREFIX = '/api'
+const API_PREFIX = import.meta.env.BASE_URL + 'api'
 
 export interface LoginUser {
   id: number

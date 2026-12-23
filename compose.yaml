@@ -1,0 +1,44 @@
+name: zakoinn
+services:
+  db:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=128M", "--max-connections=20", "--table-open-cache=400", "--performance-schema=OFF"]
+    mem_limit: 640m
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: zakoinn
+      MYSQL_USER: inn_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Missing DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Missing DB_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/triggers.sql:/docker-entrypoint-initdb.d/02-triggers.sql:ro
+      - ./sql/procedures.sql:/docker-entrypoint-initdb.d/03-procedures.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u inn_app zakoinn -Nse 'SELECT COUNT(*) FROM employee' >/dev/null"]
+      interval: 10s
+      timeout: 6s
+      retries: 15
+      start_period: 40s
+  app:
+    build: .
+    mem_limit: 256m
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: inn_app
+      DB_PASSWORD: ${DB_PASSWORD:?Missing DB_PASSWORD}
+      DB_NAME: zakoinn
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:3100:3000"
+volumes:
+  data:

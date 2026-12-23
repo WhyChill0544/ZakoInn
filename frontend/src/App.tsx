@@ -125,8 +125,8 @@ interface LoginPageProps {
 
 // 登录页负责获取 token，后台接口都需要登录后访问。
 function LoginPage({ language, onLogin }: LoginPageProps) {
-  const [username, setUsername] = useState('admin')
-  const [password, setPassword] = useState('123456')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [showPasswordHelp, setShowPasswordHelp] = useState(false)
@@ -153,7 +153,7 @@ function LoginPage({ language, onLogin }: LoginPageProps) {
     <main className="login-page">
       <section className="login-intro">
         <div className="login-logo">
-          <img src="/mini_regent.png" alt="ZakoInn" />
+          <img src={import.meta.env.BASE_URL + 'mini_regent.png'} alt="ZakoInn" />
           <span>ZakoInn</span>
         </div>
         <p className="section-kicker">Hotel PMS</p>
@@ -276,7 +276,7 @@ function AppShell({ token, user, language, onLanguageChange, onLogout }: AppShel
       <aside className="sidebar">
         <div className="sidebar-title">
           <div className="brand-mark">
-            <img src="/mini_regent.png" alt="ZakoInn" />
+            <img src={import.meta.env.BASE_URL + 'mini_regent.png'} alt="ZakoInn" />
           </div>
           <div>
             <strong>ZakoInn</strong>
